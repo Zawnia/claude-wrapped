@@ -1,6 +1,6 @@
 {
   "name": "wrapped",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Your year with Claude Code as a Spotify-Wrapped-style story: an interactive HTML page built from your local usage, with slides written just for you.",
   "author": {
     "name": "Alexandre Juge",
