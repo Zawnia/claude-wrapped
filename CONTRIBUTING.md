@@ -24,10 +24,12 @@ python skills/claude-wrapped/scripts/build.py /tmp/facts.json --out /tmp/wrapped
 python -m http.server --directory /tmp 8765   # then open http://localhost:8765/wrapped.html
 ```
 
-To rebuild the demo after touching the template or the copy:
+To rebuild the demos after touching the template or the copy:
 
 ```bash
-python skills/claude-wrapped/scripts/build.py examples/demo-facts.json --story examples/demo-story.json --custom examples/demo-custom.html --out docs/index.html
+B=skills/claude-wrapped/scripts/build.py
+python $B examples/fr/facts.json --lang fr --story examples/fr/story.json --custom examples/fr/custom.html --out docs/index.html
+python $B examples/en/facts.json --lang en --story examples/en/story.json --custom examples/en/custom.html --out docs/en/index.html
 ```
 
 ## Where things live
@@ -37,14 +39,15 @@ python skills/claude-wrapped/scripts/build.py examples/demo-facts.json --story e
 | `skills/claude-wrapped/scripts/analyze.py` | New facts read from `~/.claude`: new numbers, new gem detectors |
 | `skills/claude-wrapped/scripts/build.py` | Default copy, rules for dropping slides, the status rules |
 | `skills/claude-wrapped/assets/template.html` | The engine, styles and universal slides |
+| `skills/claude-wrapped/assets/i18n/` | Every text of the page, one file per language |
 | `skills/claude-wrapped/SKILL.md`, `references/` | What Claude does when the skill runs |
-| `examples/` | The fictional demo persona |
+| `examples/fr`, `examples/en` | The fictional demo personas |
 | `tests/` | End-to-end tests on a synthetic `~/.claude` |
 
 ## Adding a universal slide
 
-1. Add a `<section class="s" data-id="…">` to `template.html`, with `{{slot}}` placeholders for every text that depends on the data.
-2. Fill the slots in `build.py`. Add a drop rule when a user may not have the data.
+1. Add a `<section class="s" data-id="…">` to `template.html`, with `{{slot}}` placeholders for every text, fixed or not.
+2. Put the texts in every file of `assets/i18n/`: fixed ones under `page` (slot `t_<key>`), the others at the top level, filled in `build.py`. Add a drop rule when a user may not have the data.
 3. Add the id to the list in `SKILL.md`.
 4. Add an assertion to the tests and rebuild the demo.
 5. Check it at 375×812 and on desktop, with reduced motion on and off.
@@ -52,7 +55,11 @@ python skills/claude-wrapped/scripts/build.py examples/demo-facts.json --story e
 ## Copy and design
 
 - The story speaks to the reader directly, one idea per screen, with numbers rather than adjectives. It teases but never mocks.
-- French copy follows French typography: `&nbsp;` before `: ? !` and inside « ».
+- French copy follows French typography: `&nbsp;` before `: ? !` and inside « ». English copy uses US spelling and `&nbsp;` in `9&nbsp;PM`.
+
+## Adding a language
+
+Copy `assets/i18n/en.json` to `<code>.json` and translate every value; keep the keys and the `{placeholders}`. Set `locale` (for number formatting in the page), the date and hour formats, and the two books used as a scale for tokens. Then add a demo persona under `examples/<code>/` and a case to `test_demo_with_story_and_custom_slides`. The tests check that every language has the same keys.
 - The design language is fixed: charcoal ground, neon double rings, Archivo, one accent colour per slide. New slides reuse the classes listed in [references/slides.md](skills/claude-wrapped/references/slides.md).
 
 ## Commits and pull requests

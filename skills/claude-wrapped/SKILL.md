@@ -4,7 +4,7 @@ description: "Builds a personal, Spotify-Wrapped-style year in review of someone
 license: MIT
 ---
 
-A vertical 9:19 story, one idea per screen, written in French with the informal « tu ». The engine, the design and the universal slides are fixed in `assets/template.html`. Your job: collect the data, find the person's gems, rewrite the texts where the defaults are flat, and write 2 to 4 custom slides.
+A vertical 9:19 story, one idea per screen, talking to the reader directly, in French (« tu ») or English. The engine, the design and the universal slides are fixed in `assets/template.html`. Your job: collect the data, find the person's gems, rewrite the texts where the defaults are flat, and write 2 to 4 custom slides.
 
 ## Files
 
@@ -13,6 +13,7 @@ A vertical 9:19 story, one idea per screen, written in French with the informal 
 | `scripts/analyze.py` | Reads `~/.claude` and writes `facts.json`. Python 3.10+, stdlib only, everything stays local. `--prompts` also exports the deduplicated prompt corpus. |
 | `scripts/build.py` | Merges template + `facts.json` + `story.json` + `custom.html` into one standalone page. `--list` prints every text slot with its default value and the slides that will be dropped. |
 | `assets/template.html` | Engine, styles and universal slides. Texts are `{{slot}}` placeholders. |
+| `assets/i18n/*.json` | Every text of the page, one file per language. |
 | [references/slides.md](references/slides.md) | How to write a custom slide: skeleton, steps, themes, components, how to check it. |
 | [references/gems.md](references/gems.md) | Where to find what makes this person unique, and the tact it takes. |
 
@@ -22,13 +23,15 @@ A vertical 9:19 story, one idea per screen, written in French with the informal 
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/analyze.py" "$W/facts.json" --prompts "$W/prompts.jsonl"   # --year 2025 for another year
-python3 "${CLAUDE_SKILL_DIR}/scripts/build.py" "$W/facts.json" --list
+python3 "${CLAUDE_SKILL_DIR}/scripts/build.py" "$W/facts.json" --lang en --list   # --lang fr (default) or en
 ```
 
 - **When it exits with "No Claude Code data":**
   - the data lives elsewhere: pass `--claude-dir`, e.g. a colleague's copied `.claude` folder;
   - or the person only uses claude.ai: say so; this skill reads Claude Code data only.
 - **What `--list` tells you:** what the page will say untouched, and which slides drop for lack of data. Slides drop when the person has fewer than 3 distinct skills, 8 commands or 3 projects, and when no files were edited. Non-developers get a shorter story: that is expected.
+
+- **Language:** the language the user writes to you in, French or English. Pass the same `--lang` to every `build.py` call, and write `story.json` and the custom slides in that language.
 
 **2. Read the numbers, dig for gems.** Read `facts.json` in full, then dig with [references/gems.md](references/gems.md). A gem earns a slide when it is true (recounted), specific to this person, and makes them smile or raises an eyebrow. Keep 2 to 4.
 
@@ -60,7 +63,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/build.py" "$W/facts.json" --list
 **6. Build and check.**
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/build.py" "$W/facts.json" --story "$W/story.json" --custom "$W/custom.html" --out claude-wrapped-2026.html
+python3 "${CLAUDE_SKILL_DIR}/scripts/build.py" "$W/facts.json" --lang en --story "$W/story.json" --custom "$W/custom.html" --out claude-wrapped-2026.html
 ```
 
 - **Serve it** over http (`python3 -m http.server`) rather than `file://`. Some preview browsers have no network on `file://`, so the Archivo font falls back.
@@ -81,18 +84,18 @@ For `data-after` and `drop`, in story order:
 
 `intro` `tokens` `first` `busy` `minutes` `hour` `cloud` `langs` `status` `projects` `p3` `p2` `p1` `top-projects` `shipped` `skills` `club` `models` `summary`
 
-## Copy (the page is in French)
+## Copy
 
 - **Shape:**
   - one short sentence per idea;
   - a precise number beats an adjective;
-  - « tu » throughout.
+  - talk to the reader: « tu » in French, « you » in English.
 - **Tone:**
   - flatter and tease, never mock;
   - the humour comes from the data itself (« 311 fois pourquoi », « continue ×35 »).
-- **French typography:**
-  - `&nbsp;` before `: ? !` and inside « » ;
-  - thousands separated by a narrow no-break space (`build.py` does it);
+- **Typography:** `build.py` formats numbers, dates and hours for the language. In what you write:
+  - French: `&nbsp;` before `: ? !` and inside « », thousands as `2&#8239;104`, hours as `21h`;
+  - English: thousands as `2,104`, hours as `9&nbsp;PM`, US spelling;
   - no all-caps labels.
 - **Gender:** statuses and texts stay gender-neutral unless the person genders themselves.
 
@@ -104,4 +107,5 @@ For `data-after` and `drop`, in story order:
   - The summary note says so.
   - Suggest raising `cleanupPeriodDays` in `~/.claude/settings.json` for next year.
 - **claude.ai not included.** claude.ai conversations are missing unless the user provides their data export; treat it as a gem source.
-- **Language and font.** The page is in French only. The font comes from Google Fonts; offline it falls back to Arial.
+- **Languages.** French and English. Another language is one more file in `assets/i18n/`, copied from `en.json`.
+- **Font.** It comes from Google Fonts; offline it falls back to Arial.

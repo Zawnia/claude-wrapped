@@ -28,7 +28,7 @@ One slide is one `<section class="s">` in `custom.html`. `build.py` inserts the 
   - `side`: slanted rings;
   - `low`: one ring, at the bottom;
   - `dim`: faint rings, for slides with a list or a grid.
-- **Text:** `aria-label` names the slide for screen readers. All copy is French, HTML-escaped.
+- **Text:** `aria-label` names the slide for screen readers. All copy is in the page language, HTML-escaped.
 
 ## Text classes
 
@@ -101,7 +101,7 @@ Words inside `.t1` that are joined by `&nbsp;` stay together, so « 311&nbsp;foi
 ```js
 window.k = key => dispatchEvent(new KeyboardEvent('keydown', {key}));
 window.goTo = async (n, step = 0, wait = 1800) => {
-  if (document.getElementById('pause').getAttribute('aria-label') !== 'Reprendre') k('p');
+  if (document.getElementById('pause').getAttribute('aria-pressed') !== 'true') k('p');
   for (let g = 0; g < 120; g++) {
     const s = document.querySelector('.s.on'), idx = [...document.querySelectorAll('.s')].indexOf(s), cur = +(s.dataset.step || 0);
     if (idx === n && cur === step) break;

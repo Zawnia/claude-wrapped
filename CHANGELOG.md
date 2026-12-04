@@ -6,7 +6,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- English version of the story: `build.py --lang en`. The skill writes the story in the language you talk to it in ([#2](https://github.com/Zawnia/claude-wrapped/issues/2)).
+- Every text of the page now lives in `assets/i18n/<lang>.json`, so a new language is one file.
+- English demo at [/en/](https://zawnia.github.io/claude-wrapped/en/), with its own fictional persona.
 - Contributing guide, code of conduct, security policy, issue and pull request templates.
+
+### Changed
+
+- The demo personas moved to `examples/fr/` and `examples/en/`.
+- The pause button is a toggle (`aria-pressed`) with a fixed label, instead of a label that switched between two texts.
 
 ## [1.0.0] - 2026-12-04
 

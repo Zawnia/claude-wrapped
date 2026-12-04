@@ -13,3 +13,6 @@ claude-wrapped-*.html
 .claude/settings.local.json
 .playwright-mcp/
 .DS_Store
+
+# the fictional demo personas are the one place these file names belong in git
+!examples/**

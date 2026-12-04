@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/hero.webp" alt="Cinq écrans d'une story Claude Wrapped : minutes avec Claude, heure de pointe, carte modèle, vidéoclub du terminal et mots magiques" width="100%">
+  <img src="docs/hero.fr.webp" alt="Cinq écrans d'une story Claude Wrapped : minutes avec Claude, heure de pointe, carte modèle, vidéoclub du terminal et mots magiques" width="100%">
 </p>
 
 <h1 align="center">Claude Wrapped</h1>
 
 <p align="center">
   Ton année avec Claude Code, racontée comme un Spotify&nbsp;Wrapped.<br>
-  <a href="https://zawnia.github.io/claude-wrapped/"><b>Voir la démo</b></a> (une utilisatrice fictive) · <a href="README.md">Read in English</a>
+  <a href="https://zawnia.github.io/claude-wrapped/"><b>Voir la démo</b></a> (une utilisatrice fictive, aussi <a href="https://zawnia.github.io/claude-wrapped/en/">en anglais</a>) · <a href="README.md">Read in English</a>
 </p>
 
 ---
@@ -32,7 +32,7 @@ Tout le monde a les classiques : tes minutes, ton heure de pointe, tes projets p
 | **Tes écrans à toi** | 2 à 4 écrans sur tes manies, écrits par Claude à partir de tes données |
 | **L'affiche** | Un résumé avec un bouton « copier », prêt à partager |
 
-La page marche sur téléphone (tap, swipe, appui long pour mettre en pause) et sur ordinateur (flèches, espace, `P`). Elle respecte le réglage « réduire les animations » et tient dans un seul fichier.
+La page marche sur téléphone (tap, swipe, appui long pour mettre en pause) et sur ordinateur (flèches, espace, `P`). Elle respecte le réglage « réduire les animations » et tient dans un seul fichier. La story existe en français et en anglais : Claude l'écrit dans la langue où tu lui parles.
 
 ## Installer
 
