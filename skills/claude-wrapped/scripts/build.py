@@ -113,6 +113,30 @@ T["hour_line"] = t("hour_line", n=fmt(H[h]), a=hr(h), b=hr(h + 1), wd=wd, tail=t
 T["hour_aria"] = t("hour_aria", h=hr(h), n=H[h])
 T["hour_axis"] = "".join(f"<span>{hr(x)}</span>" for x in (0, 6, 12, 18, 23))
 
+# months: twelve bars, the busiest called out, and the quietest month inside the active range
+BM = F["by_month"]
+mv = [BM.get(f"{Y}-{k:02}", 0) for k in range(1, 13)]
+pk = max(range(12), key=lambda k: mv[k])
+mtop = max(1, mv[pk])
+cap = lambda k: L["months"][k][:1].upper() + L["months"][k][1:]
+T["months_bars"] = "".join(f'<i class="{"pk" if k == pk else ""}" style="--i:{k};--h:{v / mtop * 100:.1f}%"></i>' for k, v in enumerate(mv))
+T["months_axis"] = "".join(f"<span>{cap(k)[:1]}</span>" for k in range(12))
+T["months_line"] = t("months_peak", month=cap(pk), n=fmt(mv[pk]))
+inner = range(d_(F["first_day"]).month, d_(F["last_day"]).month - 1)  # first and last months are usually partial
+q = min(inner, key=lambda k: mv[k], default=pk)
+T["months_aside"] = "" if q == pk else t("months_off", month=L["months"][q]) if not mv[q] else t("months_quiet", month=L["months"][q], n=fmt(mv[q]))
+T["months_aria"] = ", ".join(f"{L['months'][k]} {v}" for k, v in enumerate(mv))
+if sum(1 for v in mv if v) < 3:
+    drop.add("months")
+
+# streak
+bs, bf = F["best_streak"], F.get("best_streak_from")
+T["streak"] = str(bs)
+T["streak_dates"] = t("streak_dates", a=long(bf), b=long(date.fromordinal(d_(bf).toordinal() + bs - 1).isoformat())) if bf else ""
+T["streak_year"] = t("streak_year", d=F["days_active"], w=F["weekend_days"])
+if bs < 3:
+    drop.add("streak")
+
 # languages
 langs = F["langs"]
 names = [n for n, _ in langs]
@@ -132,8 +156,6 @@ if par >= 4 or ag >= 300:
     st = ("st_conductor", dict(par=par, date=long(F["peak_parallel_at"]), ag=fmt(ag), rev=t("st_conductor_rev", n=fmt(F["reviews"])) if F["reviews"] else ""))
 elif F["night_prompts"] >= .08 * P and ln:
     st = ("st_night", dict(n=fmt(F["night_prompts"]), time=clock(ln["when"][11:16]), p=wb(ln["project"])))
-elif F["best_streak"] >= 30:
-    st = ("st_streak", dict(s=F["best_streak"], d=F["days_active"], w=F["weekend_days"]))
 elif F["skills_runs"] >= 100:
     st = ("st_skills", dict(n=fmt(F["skills_runs"]), k=F["skills_distinct"]))
 elif F["polite"] >= .1 * P:
@@ -180,6 +202,30 @@ T["skills_title"] = t("skills_title", n=F["skills_distinct"])
 T["skills_aside"] = t("skills_aside", n=fmt(F["skills_runs"]))
 if len(sk) < 3:
     drop.add("skills")
+
+# connectors: MCP servers by tool calls, under a readable name
+FIX = {"Github": "GitHub", "Gitlab": "GitLab", "Devtools": "DevTools", "Bigquery": "BigQuery", "Hubspot": "HubSpot", "Posthog": "PostHog",
+       "Clickup": "ClickUp", "Gcloud": "gcloud", "In": "in"}
+
+
+def server_name(s):
+    if re.fullmatch(r"[0-9a-f]{8}-[0-9a-f-]{27}", s):
+        return None  # a claude.ai connector, known here only by its id
+    s = re.sub(r"^claude_ai_", "", s.split("_", 2)[2] if s.startswith("plugin_") and s.count("_") >= 2 else s)
+    return " ".join(FIX.get(w.capitalize(), w.capitalize() if w.islower() else w) for w in re.split(r"[-_ ]+", s) if w)
+
+
+conn = Counter()
+for s_, v in F.get("mcp", []):
+    if server_name(s_):
+        conn[server_name(s_)] += v
+top_c = conn.most_common(5)
+T["conn_title"] = t("conn_title", n=len(conn))
+T["conn_list"] = "".join(f'<li style="--k:{k}"><span class="n">{k + 1}</span><span class="nm">{esc(nm)}<small>{t("conn_calls_one" if v == 1 else "conn_calls_other", n=fmt(v))}</small></span></li>'
+                         for k, (nm, v) in enumerate(top_c))
+T["conn_aside"] = t("conn_aside", n=fmt(sum(v for _, v in F.get("mcp", []))))
+if len(conn) < 2:
+    drop.add("connectors")
 
 # video club: short command names only, they have to fit on a tape spine
 cmds = [c for c in F["commands"] if len(c[0]) <= 9 and not re.match(r"[A-Z][a-z]+-[A-Z]", c[0])][:26]

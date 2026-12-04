@@ -117,6 +117,8 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
 .in .hist i{scale:1 1;transition-delay:calc(.35s + var(--i) * 28ms),0s}
 .hist i.pk{background:var(--a)}
 .hist i.sel{background:var(--ink)}
+.hist.m12{grid-template-columns:repeat(12,minmax(0,1fr));gap:1.6cqw;height:36cqw;cursor:auto;touch-action:auto}
+.hx.m12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));text-align:center}
 .hx{display:flex;justify-content:space-between;width:100%;font:500 13px/1 var(--f);color:var(--mut);margin-top:6px}
 .cap{font:700 14px/1.3 var(--f);color:var(--ink);margin:10px 0 0;min-height:1.3em}
 .rank{list-style:none;margin:0;padding:0;width:100%;text-align:left}
@@ -293,6 +295,24 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
     </div>
   </section>
 
+  <section class="s" data-c="lime" data-bg="low" data-id="months" data-dur="7500" aria-label="Mois par mois">
+    <h2 class="x t2" data-in="0">Ton année, mois par mois</h2>
+    <div class="x" data-in="0" style="width:100%">
+      <div class="hist m12" role="img" aria-label="janvier 160, février 142, mars 198, avril 231, mai 176, juin 154, juillet 88, août 41, septembre 362, octobre 401, novembre 377, décembre 66"><i class="" style="--i:0;--h:39.9%"></i><i class="" style="--i:1;--h:35.4%"></i><i class="" style="--i:2;--h:49.4%"></i><i class="" style="--i:3;--h:57.6%"></i><i class="" style="--i:4;--h:43.9%"></i><i class="" style="--i:5;--h:38.4%"></i><i class="" style="--i:6;--h:21.9%"></i><i class="" style="--i:7;--h:10.2%"></i><i class="" style="--i:8;--h:90.3%"></i><i class="pk" style="--i:9;--h:100.0%"></i><i class="" style="--i:10;--h:94.0%"></i><i class="" style="--i:11;--h:16.5%"></i></div>
+      <div class="hx m12" aria-hidden="true"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+    </div>
+    <p class="x p" data-in="0" style="--d:1.2s">Octobre a été ton mois le plus chargé&nbsp;: 401 prompts.</p>
+    <p class="x p mut" data-in="0" style="--d:1.8s">Le plus calme&nbsp;: août, avec 41 prompts.</p>
+  </section>
+
+  <section class="s" data-c="coral" data-bg="side" data-id="streak" data-dur="7000" aria-label="Plus longue série">
+    <p class="x lbl" data-in="0">Ta plus longue série</p>
+    <p class="x big fit" data-in="0"><span data-count="34" data-ms="1800">34</span></p>
+    <p class="x lbl" data-in="0">jours d'affilée avec Claude</p>
+    <p class="x p" data-in="0" style="--d:1.4s">Du 14 septembre au 17 octobre, sans un jour de pause.</p>
+    <p class="x p mut" data-in="0" style="--d:2s">Sur l'année&nbsp;: 211 jours actifs, dont 68 de week-end.</p>
+  </section>
+
   <section class="s" data-c="coral" data-bg="side" data-id="cloud" data-dur="4200" aria-label="Langages">
     <div class="x cloud" data-in="0" id="cloud" aria-hidden="true"></div>
     <h2 class="x t1 xl" data-in="0">Tu as touché à 13 langages</h2>
@@ -311,8 +331,8 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
       <div class="x" data-in="1">
         <svg class="x3" viewBox="-60 -58 120 128" aria-hidden="true"><g fill="#4b237a" id="ext"></g><use href="#spk" fill="url(#ir)"/></svg>
         <p class="lbl">Ton statut</p>
-        <p class="t1 xl" style="margin-top:1cqw">Increvable</p>
-        <p class="p">34 jours d'affilée avec Claude, 211 jours en tout, dont 68 de week-end.</p>
+        <p class="t1 xl" style="margin-top:1cqw">Accro aux skills</p>
+        <p class="p">196 lancements de skills, 14 différents. Tu as une méthode pour tout.</p>
         <p class="p mut">Mention spéciale&nbsp;: 640 «&nbsp;merci&nbsp;» et «&nbsp;stp&nbsp;», et 72 interruptions.</p>
       </div>
     </div>
@@ -362,6 +382,13 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
     </div>
   </section>
 
+  <section class="s" data-c="cyan" data-bg="dim" data-id="connectors" data-dur="2800,7500" aria-label="Connecteurs">
+    <div class="stack">
+      <div class="x" data-in="0" data-out="1"><h2 class="t1 xl">Claude a appelé 3 connecteurs à la rescousse</h2></div>
+      <div class="x" data-in="1"><h2 class="t2">Tes connecteurs</h2><ol class="rank"><li style="--k:0"><span class="n">1</span><span class="nm">GitHub<small>410 appels</small></span></li><li style="--k:1"><span class="n">2</span><span class="nm">Playwright<small>180 appels</small></span></li><li style="--k:2"><span class="n">3</span><span class="nm">Notion<small>95 appels</small></span></li></ol><p class="p mut">725 appels à des outils externes au total.</p></div>
+    </div>
+  </section>
+
   <section class="s" id="club" data-id="club" data-c="warm" data-bg="dim" data-dur="3200,0" aria-label="Ton espace Claude">
     <div class="vc-bg" aria-hidden="true"></div>
     <div class="stack">
@@ -390,7 +417,7 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
     <div class="x poster" data-in="0">
       <div class="ph"><svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#spk"/></svg>Claude Wrapped 2026</div>
       <div class="cols"><div><h3>Top projets</h3><ol id="sp"></ol></div><div><h3>Top modèles</h3><ol id="sm"></ol></div></div>
-      <div class="kp"><div><span>Minutes</span><b data-count="14826" data-ms="1800">14 826</b></div><div><span>Langage n°1</span><b>TypeScript</b></div><div class="w2"><span>Statut</span><b>Increvable</b></div></div>
+      <div class="kp"><div><span>Minutes</span><b data-count="14826" data-ms="1800">14 826</b></div><div><span>Langage n°1</span><b>TypeScript</b></div><div class="w2"><span>Statut</span><b>Accro aux skills</b></div></div>
     </div>
     <div class="x acts" data-in="0" style="--d:.5s"><button class="btn" id="copy" type="button">Copier le résumé</button><button class="btn gh" id="again" type="button">Revoir</button></div>
     <p class="x note" data-in="0" style="--d:.8s">Calculé depuis tes transcripts Claude Code locaux, du 5 janvier au 4 décembre 2026. Conversations claude.ai non incluses. Fait avec <a href="https://github.com/Zawnia/claude-wrapped">claude-wrapped</a>.</p>
@@ -443,7 +470,7 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
 {
 const $ = (q, r = document) => r.querySelector(q);
 const $$ = (q, r = document) => [...r.querySelectorAll(q)];
-const W = {"year": 2026, "locale": "fr-FR", "t": {"screen": "Écran {i} sur {n}", "copied": "Résumé copié", "copy_blocked": "Copie bloquée par le navigateur", "file_edits": "{n} modifications de fichiers", "proj_sub": "{n} prompts sur {d} jours", "runs": "{n} lancements", "hour_cap_one": "{h} : {n} prompt", "hour_cap_other": "{h} : {n} prompts", "rank": "N° {r}", "card_aria": "Carte {name}, numéro {r}. Touche pour la retourner.", "card_first": "Première fois", "card_days": "Jours ensemble", "card_tok": "Tokens écrits", "card_share": "Part de l'année", "card_hint": "Touche la carte pour la retourner, puis à droite pour la suivante.", "card_hint_last": "Touche la carte pour la retourner."}, "hl": ["0h", "1h", "2h", "3h", "4h", "5h", "6h", "7h", "8h", "9h", "10h", "11h", "12h", "13h", "14h", "15h", "16h", "17h", "18h", "19h", "20h", "21h", "22h", "23h"], "langs": [["TypeScript", 1840], ["Markdown", 1210], ["Python", 980], ["CSS", 620], ["HTML", 540], ["JSON", 330], ["SQL", 210], ["YAML", 120], ["Shell", 80], ["Svelte", 64], ["Rust", 22], ["TOML", 14], ["SVG", 9]], "projects": [["atelier-site", 642, 58], ["budget_familial", 418, 21], ["recettes-app", 377, 44], ["notes-de-voyage", 190, 17], ["home_automation", 152, 26]], "skills": [["frontend-design", 58], ["brainstorming", 41], ["code-review", 33], ["writing-plans", 19], ["pdf", 12]], "hours": [22, 9, 3, 0, 0, 0, 1, 12, 48, 96, 120, 104, 70, 88, 130, 142, 128, 110, 150, 210, 286, 331, 240, 96], "cmds": [["git", 2104], ["npm", 1630], ["ls", 980], ["cd", 870], ["cat", 650], ["python", 610], ["grep", 540], ["node", 330], ["npx", 290], ["mkdir", 220], ["curl", 140], ["docker", 120], ["rm", 110], ["echo", 98], ["find", 80], ["sed", 76], ["pnpm", 60], ["uv", 44], ["head", 40], ["tail", 38], ["jq", 30], ["sqlite3", 22], ["make", 18], ["ffmpeg", 12]], "models": [{"f": "Sonnet", "v": "5.5", "g": ["#ffa8dc", "#ff7666"], "first": "29 sept.", "days": 61, "tok": "13,9 M", "pct": "36 %", "txt": "Ton binôme de la rentrée. Arrivé le 29 septembre, il a écrit plus d'un tiers de tout ce que Claude a produit pour toi."}, {"f": "Opus", "v": "5.5", "g": ["#d2f55a", "#62eadf"], "first": "23 sept.", "days": 40, "tok": "11,2 M", "pct": "29 %", "txt": "40 jours à tes côtés depuis le 23 septembre."}, {"f": "Sonnet", "v": "4.6", "g": ["#ffa8dc", "#ff7666"], "first": "5 janv.", "days": 112, "tok": "8,1 M", "pct": "21 %", "txt": "Celui du premier jour. Le 5 janvier, c'est lui qui a refait la page d'accueil de l'atelier."}, {"f": "Opus", "v": "4.8", "g": ["#d2f55a", "#62eadf"], "first": "2 mars", "days": 30, "tok": "3,6 M", "pct": "9 %", "txt": "30 jours à tes côtés depuis le 2 mars."}, {"f": "Haiku", "v": "4.5", "g": ["#62eadf", "#a396ff"], "first": "12 janv.", "days": 44, "tok": "1,6 M", "pct": "4 %", "txt": "44 jours à tes côtés depuis le 12 janvier."}], "summary": ["Mon Claude Wrapped 2026", "14 826 minutes avec Claude au travail", "4,8 milliards de tokens échangés", "Top projets : 1. atelier-site, 2. budget_familial, 3. recettes-app, 4. notes-de-voyage, 5. home_automation", "Top modèles : 1. Sonnet 5.5, 2. Opus 5.5, 3. Sonnet 4.6, 4. Opus 4.8, 5. Haiku 4.5", "Langage n°1 : TypeScript", "Statut : Increvable", "https://github.com/Zawnia/claude-wrapped"]};
+const W = {"year": 2026, "locale": "fr-FR", "t": {"screen": "Écran {i} sur {n}", "copied": "Résumé copié", "copy_blocked": "Copie bloquée par le navigateur", "file_edits": "{n} modifications de fichiers", "proj_sub": "{n} prompts sur {d} jours", "runs": "{n} lancements", "hour_cap_one": "{h} : {n} prompt", "hour_cap_other": "{h} : {n} prompts", "rank": "N° {r}", "card_aria": "Carte {name}, numéro {r}. Touche pour la retourner.", "card_first": "Première fois", "card_days": "Jours ensemble", "card_tok": "Tokens écrits", "card_share": "Part de l'année", "card_hint": "Touche la carte pour la retourner, puis à droite pour la suivante.", "card_hint_last": "Touche la carte pour la retourner."}, "hl": ["0h", "1h", "2h", "3h", "4h", "5h", "6h", "7h", "8h", "9h", "10h", "11h", "12h", "13h", "14h", "15h", "16h", "17h", "18h", "19h", "20h", "21h", "22h", "23h"], "langs": [["TypeScript", 1840], ["Markdown", 1210], ["Python", 980], ["CSS", 620], ["HTML", 540], ["JSON", 330], ["SQL", 210], ["YAML", 120], ["Shell", 80], ["Svelte", 64], ["Rust", 22], ["TOML", 14], ["SVG", 9]], "projects": [["atelier-site", 642, 58], ["budget_familial", 418, 21], ["recettes-app", 377, 44], ["notes-de-voyage", 190, 17], ["home_automation", 152, 26]], "skills": [["frontend-design", 58], ["brainstorming", 41], ["code-review", 33], ["writing-plans", 19], ["pdf", 12]], "hours": [22, 9, 3, 0, 0, 0, 1, 12, 48, 96, 120, 104, 70, 88, 130, 142, 128, 110, 150, 210, 286, 331, 240, 96], "cmds": [["git", 2104], ["npm", 1630], ["ls", 980], ["cd", 870], ["cat", 650], ["python", 610], ["grep", 540], ["node", 330], ["npx", 290], ["mkdir", 220], ["curl", 140], ["docker", 120], ["rm", 110], ["echo", 98], ["find", 80], ["sed", 76], ["pnpm", 60], ["uv", 44], ["head", 40], ["tail", 38], ["jq", 30], ["sqlite3", 22], ["make", 18], ["ffmpeg", 12]], "models": [{"f": "Sonnet", "v": "5.5", "g": ["#ffa8dc", "#ff7666"], "first": "29 sept.", "days": 61, "tok": "13,9 M", "pct": "36 %", "txt": "Ton binôme de la rentrée. Arrivé le 29 septembre, il a écrit plus d'un tiers de tout ce que Claude a produit pour toi."}, {"f": "Opus", "v": "5.5", "g": ["#d2f55a", "#62eadf"], "first": "23 sept.", "days": 40, "tok": "11,2 M", "pct": "29 %", "txt": "40 jours à tes côtés depuis le 23 septembre."}, {"f": "Sonnet", "v": "4.6", "g": ["#ffa8dc", "#ff7666"], "first": "5 janv.", "days": 112, "tok": "8,1 M", "pct": "21 %", "txt": "Celui du premier jour. Le 5 janvier, c'est lui qui a refait la page d'accueil de l'atelier."}, {"f": "Opus", "v": "4.8", "g": ["#d2f55a", "#62eadf"], "first": "2 mars", "days": 30, "tok": "3,6 M", "pct": "9 %", "txt": "30 jours à tes côtés depuis le 2 mars."}, {"f": "Haiku", "v": "4.5", "g": ["#62eadf", "#a396ff"], "first": "12 janv.", "days": 44, "tok": "1,6 M", "pct": "4 %", "txt": "44 jours à tes côtés depuis le 12 janvier."}], "summary": ["Mon Claude Wrapped 2026", "14 826 minutes avec Claude au travail", "4,8 milliards de tokens échangés", "Top projets : 1. atelier-site, 2. budget_familial, 3. recettes-app, 4. notes-de-voyage, 5. home_automation", "Top modèles : 1. Sonnet 5.5, 2. Opus 5.5, 3. Sonnet 4.6, 4. Opus 4.8, 5. Haiku 4.5", "Langage n°1 : TypeScript", "Statut : Accro aux skills", "https://github.com/Zawnia/claude-wrapped"]};
 const nf = new Intl.NumberFormat(W.locale), pr = new Intl.PluralRules(W.locale);
 const fmt = n => nf.format(n);
 // interface text in the page's language; a key with _one/_other variants picks one from the count c

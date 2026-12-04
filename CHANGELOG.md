@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Three universal slides that work for every profile ([#3](https://github.com/Zawnia/claude-wrapped/issues/3)):
+  - **months**: prompts per month, the busiest and the quietest;
+  - **streak**: your longest run of consecutive days, with its dates;
+  - **connectors**: the MCP servers Claude called most, under readable names.
+- `facts.json` gains `best_streak_from`, the first day of the longest streak.
 - English version of the story: `build.py --lang en`. The skill writes the story in the language you talk to it in ([#2](https://github.com/Zawnia/claude-wrapped/issues/2)).
 - Every text of the page now lives in `assets/i18n/<lang>.json`, so a new language is one file.
 - English demo at [/en/](https://zawnia.github.io/claude-wrapped/en/), with its own fictional persona.
@@ -13,6 +18,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- The "Unstoppable" status is gone: the streak now has its own slide, so the status picks the next rule that fits.
 - The demo personas moved to `examples/fr/` and `examples/en/`.
 - The pause button is a toggle (`aria-pressed`) with a fixed label, instead of a label that switched between two texts.
 

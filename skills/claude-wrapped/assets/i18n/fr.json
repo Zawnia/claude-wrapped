@@ -50,8 +50,6 @@
   "st_conductor_rev": " et {n} revues de code",
   "st_night": "Oiseau de nuit",
   "st_night_line": "{n} prompts envoyés entre minuit et 5h. Le plus tardif est parti à {time}, sur {p}.",
-  "st_streak": "Increvable",
-  "st_streak_line": "{s} jours d'affilée avec Claude, {d} jours en tout, dont {w} de week-end.",
   "st_skills": "Accro aux skills",
   "st_skills_line": "{n} lancements de skills, {k} différents. Tu as une méthode pour tout.",
   "st_polite": "Politesse incarnée",
@@ -94,6 +92,15 @@
   "sum_tokens": "{n} tokens échangés",
   "sum_tokens_big": "{n} de tokens échangés",
   "sum_kv": "{k} : {v}",
+  "months_peak": "{month} a été ton mois le plus chargé&nbsp;: {n} prompts.",
+  "months_quiet": "Le plus calme&nbsp;: {month}, avec {n} prompts.",
+  "months_off": "Le plus calme&nbsp;: {month}, sans un seul prompt. Bien mérité.",
+  "streak_dates": "Du {a} au {b}, sans un jour de pause.",
+  "streak_year": "Sur l'année&nbsp;: {d} jours actifs, dont {w} de week-end.",
+  "conn_title": "Claude a appelé {n} connecteurs à la rescousse",
+  "conn_calls_one": "{n} appel",
+  "conn_calls_other": "{n} appels",
+  "conn_aside": "{n} appels à des outils externes au total.",
 
   "page": {
     "kb": "Flèches ou espace pour avancer, P pour la pause",
@@ -155,7 +162,14 @@
     "sum_minutes": "Minutes",
     "sum_status": "Statut",
     "copy": "Copier le résumé",
-    "again": "Revoir"
+    "again": "Revoir",
+    "a_months": "Mois par mois",
+    "months_title": "Ton année, mois par mois",
+    "a_streak": "Plus longue série",
+    "streak_lbl": "Ta plus longue série",
+    "streak_unit": "jours d'affilée avec Claude",
+    "a_connectors": "Connecteurs",
+    "conn_top": "Tes connecteurs"
   },
 
   "js": {

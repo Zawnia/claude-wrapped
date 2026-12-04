@@ -50,8 +50,6 @@
   "st_conductor_rev": " and {n} code reviews",
   "st_night": "Night owl",
   "st_night_line": "{n} prompts sent between midnight and 5 AM. The latest went out at {time}, on {p}.",
-  "st_streak": "Unstoppable",
-  "st_streak_line": "{s} days in a row with Claude, {d} days in all, {w} of them on weekends.",
   "st_skills": "Skill collector",
   "st_skills_line": "{n} skill runs, {k} different ones. You have a method for everything.",
   "st_polite": "Politeness itself",
@@ -94,6 +92,15 @@
   "sum_tokens": "{n} tokens exchanged",
   "sum_tokens_big": "{n} tokens exchanged",
   "sum_kv": "{k}: {v}",
+  "months_peak": "{month} was your busiest month: {n} prompts.",
+  "months_quiet": "The quietest: {month}, with {n} prompts.",
+  "months_off": "The quietest: {month}, without a single prompt. Well deserved.",
+  "streak_dates": "From {a} to {b}, without a single day off.",
+  "streak_year": "Over the year: {d} active days, {w} of them on weekends.",
+  "conn_title": "Claude called on {n} connectors for help",
+  "conn_calls_one": "{n} call",
+  "conn_calls_other": "{n} calls",
+  "conn_aside": "{n} calls to outside tools in total.",
 
   "page": {
     "kb": "Arrows or space to move on, P to pause",
@@ -155,7 +162,14 @@
     "sum_minutes": "Minutes",
     "sum_status": "Status",
     "copy": "Copy summary",
-    "again": "Watch again"
+    "again": "Watch again",
+    "a_months": "Month by month",
+    "months_title": "Your year, month by month",
+    "a_streak": "Longest streak",
+    "streak_lbl": "Your longest streak",
+    "streak_unit": "days in a row with Claude",
+    "a_connectors": "Connectors",
+    "conn_top": "Your connectors"
   },
 
   "js": {
