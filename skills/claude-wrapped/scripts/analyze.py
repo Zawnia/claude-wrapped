@@ -141,7 +141,8 @@ for n, f in enumerate(files):
                 name, inp = c.get("name", "?"), c.get("input") or {}
                 tools[name] += 1
                 if name.startswith("mcp__"):
-                    mcp[name.split("__")[1]] += 1
+                    if not name.startswith("mcp__ccd_"):  # the desktop app's own plumbing (turns, sessions, PRs), not a connector
+                        mcp[name.split("__")[1]] += 1
                 elif name == "Skill":
                     skills[str(inp.get("skill") or inp.get("command") or "?")] += 1
                 elif name in ("Agent", "Task"):
