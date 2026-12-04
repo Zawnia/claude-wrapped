@@ -30,7 +30,9 @@ def fake_claude_dir(root):
         entry("a1", "2025-03-04T09:01:00.000Z", "assistant", [
             {"type": "tool_use", "id": "t1", "name": "Edit", "input": {"file_path": "/home/ada/recipes-app/app.py", "new_string": "a\nb\nc"}},
             {"type": "tool_use", "id": "t2", "name": "Bash", "input": {"command": "git commit -m 'sort recipes'"}},
-            {"type": "tool_use", "id": "t3", "name": "Skill", "input": {"skill": "superpowers:brainstorming"}}],
+            {"type": "tool_use", "id": "t3", "name": "Skill", "input": {"skill": "superpowers:brainstorming"}},
+            {"type": "tool_use", "id": "t4", "name": "mcp__github__create_issue", "input": {}},
+            {"type": "tool_use", "id": "t5", "name": "mcp__ccd_turn__update_plan", "input": {}}],
             message={"id": "m1", "model": "claude-opus-4-8", "usage": {"input_tokens": 100, "output_tokens": 2000}}),
         entry("u2", "2025-03-04T09:05:00.000Z", "user", "continue"),
         entry("u2", "2025-03-04T09:05:00.000Z", "user", "continue"),  # resumed sessions copy history: must count once
@@ -57,6 +59,7 @@ class Pipeline(unittest.TestCase):
             self.assertEqual(f["models"][0]["name"], "Opus 4.8")
             self.assertEqual(f["projects"][0]["name"], "recipes-app")
             self.assertEqual(f["polite"], 1)
+            self.assertEqual(f["mcp"], [["github", 1]])  # the desktop app's ccd_* servers are not connectors
             self.assertEqual((f["best_streak"], f["best_streak_from"]), (2, "2025-03-04"))
             # ready-made gems
             self.assertEqual(f["longest_break"], {"days": 294, "after": "2025-03-05", "back": "2025-12-25"})
