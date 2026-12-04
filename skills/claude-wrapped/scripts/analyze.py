@@ -289,6 +289,30 @@ emoji = Counter(c for t in low for c in t if 0x1F300 <= ord(c) <= 0x1FAFF or 0x2
 first = prompts[0] if prompts else None
 reviews = sum(v for k, v in list(skills.items()) + list(slash.items()) if "review" in k.lower())
 
+# --- ready-made gems ---
+dd = [date.fromisoformat(d) for d in days]
+gap = max(zip(dd, dd[1:]), key=lambda ab: ab[1] - ab[0], default=None)
+longest_break = ({"days": (gap[1] - gap[0]).days - 1, "after": gap[0].isoformat(), "back": gap[1].isoformat()}
+                 if gap and (gap[1] - gap[0]).days > 1 else None)
+weeks = Counter(p[0].date().isocalendar()[:2] for p in prompts)
+bw = weeks.most_common(1)[0] if weeks else None
+openers = Counter(" ".join(ws[:2]) for ws in (re.findall(r"[\w']+", t) for t in low) if len(ws) >= 4)
+URGENT = r"\b(asap|urgent\w*|vite|rapidement|quick(?:ly)?|hurry|d[ée]p[êe]che\w*)\b"
+SPECIAL = {"01-01": "new_year", "02-14": "valentine", "12-24": "christmas_eve", "12-25": "christmas", "12-31": "new_year_eve"}
+special = [{"day": d, "what": SPECIAL.get(d[5:], "friday_13"), "prompts": by_day[d]} for d in sorted(by_day)
+           if d[5:] in SPECIAL or (d[8:] == "13" and date.fromisoformat(d).weekday() == 4)]
+FR_W = set("le la les des une est pas que qui pour dans avec sur je tu il on ce cette mais fait faire peux".split())
+EN_W = set("the is are not that which for with this you it can should would make what how but".split())
+
+
+def lang_of(t):  # shortcut: stopword vote, good enough for a share, not for a single prompt
+    ws = re.findall(r"[a-zàâçéèêëîïôûùüÿœ']+", t)
+    f, e = sum(w in FR_W for w in ws), sum(w in EN_W for w in ws)
+    return "fr" if f > e else "en" if e > f else None
+
+
+prompt_langs = Counter(filter(None, map(lang_of, low)))
+
 
 def git_user():  # often a handle, not a first name: only a hint
     try:
@@ -352,6 +376,11 @@ out = {
     "longest_prompt_words": max((len(p[3].split()) for p in prompts), default=0),
     "short_prompts": short.most_common(12), "words": words.most_common(40), "emoji": emoji.most_common(8),
     "most_edited_files": file_edits.most_common(10), "setup": setup,
+    "longest_break": longest_break,
+    "busiest_week": {"from": date.fromisocalendar(*bw[0], 1).isoformat(), "prompts": bw[1]} if bw else None,
+    "openers": openers.most_common(10), "urgent": sum(1 for t in low if re.search(URGENT, t)),
+    "special_days": special, "one_char_prompts": Counter(t.strip() for t in low if len(t.strip()) == 1).most_common(5),
+    "prompt_langs": dict(prompt_langs.most_common()),
 }
 json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 if opt("--prompts"):  # deduplicated prompt corpus, for digging custom slides

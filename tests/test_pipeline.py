@@ -35,6 +35,8 @@ def fake_claude_dir(root):
         entry("u2", "2025-03-04T09:05:00.000Z", "user", "continue"),
         entry("u2", "2025-03-04T09:05:00.000Z", "user", "continue"),  # resumed sessions copy history: must count once
         entry("u3", "2025-03-05T22:10:00.000Z", "user", "merci, parfait"),
+        entry("u4", "2025-12-25T10:00:00.000Z", "user", "y"),
+        entry("u5", "2025-12-25T10:02:00.000Z", "user", "can you fix this asap"),
     ]
     with open(os.path.join(proj, "s1.jsonl"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
@@ -49,13 +51,21 @@ class Pipeline(unittest.TestCase):
             r = run("analyze.py", facts, "--claude-dir", cd, "--year", "2025", "--prompts", os.path.join(tmp, "p.jsonl"))
             self.assertEqual(r.returncode, 0, r.stderr)
             f = json.loads(read(facts))
-            self.assertEqual(f["prompts"], 3)
+            self.assertEqual(f["prompts"], 5)
             self.assertEqual((f["commits"], f["lines_written"], f["skills_runs"]), (1, 3, 1))
             self.assertEqual(f["langs"], [["Python", 1]])
             self.assertEqual(f["models"][0]["name"], "Opus 4.8")
             self.assertEqual(f["projects"][0]["name"], "recipes-app")
             self.assertEqual(f["polite"], 1)
             self.assertEqual((f["best_streak"], f["best_streak_from"]), (2, "2025-03-04"))
+            # ready-made gems
+            self.assertEqual(f["longest_break"], {"days": 294, "after": "2025-03-05", "back": "2025-12-25"})
+            self.assertEqual(f["busiest_week"], {"from": "2025-03-03", "prompts": 3})
+            self.assertIn(["can you", 1], f["openers"])
+            self.assertEqual(f["urgent"], 1)
+            self.assertEqual(f["special_days"], [{"day": "2025-12-25", "what": "christmas", "prompts": 2}])
+            self.assertEqual(f["one_char_prompts"], [["y", 1]])
+            self.assertEqual(f["prompt_langs"], {"en": 2})
             r = run("build.py", facts, "--out", page)
             self.assertEqual(r.returncode, 0, r.stderr)
             html = read(page)

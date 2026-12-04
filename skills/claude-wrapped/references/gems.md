@@ -22,21 +22,26 @@ A gem is a true number or detail, specific to this person, that makes them smile
 | `setup` | Self-written skills, plugins, hooks, lines of CLAUDE.md | « Tu as écrit 2 skills et 77 lignes de règles » |
 | `polite`, `interrupts`, `ultrathink` | Character | Already in the status; dig if extreme |
 | `models` | A one-day model, loyalty to an old one | Bonus card |
+| `longest_break` | The longest gap between two active days: `days`, the last day before (`after`) and the day back (`back`) | « 21 jours sans moi en août » |
+| `busiest_week` | The ISO week with the most prompts, from its Monday | « La semaine du 13 octobre : 214 prompts » |
+| `openers` | The first two words prompts start with: « en fait », « can you », « ok so » | Tes débuts de phrase (ranking) |
+| `urgent` | Prompts with « urgent », « vite », « asap », « quick » | « 38 fois, c'était urgent » |
+| `special_days` | Activity on 1 January, 14 February, 24, 25 and 31 December, and Fridays the 13th | « Même à Noël : 12 prompts » |
+| `one_char_prompts` | One-character answers (« y », « 1 », « ? ») and how often | Big letter + count |
+| `prompt_langs` | Rough share of prompts in French and English, from a stopword vote | « 70 % français, 30 % anglais » |
 
 - **Put numbers in perspective.** « 6 094 prompts » is flat; « 33 par jour ouvré » is not.
 - **Check outliers.** A 13 025-word prompt is probably a pasted document: check before making it a slide.
 
 ## In prompts.jsonl
 
-The deduplicated corpus: one prompt per line with `t` (local time), `project` and `text`. Grep it or write a short Python script. Ideas:
-- verbal tics (« en fait », « du coup », « nickel »);
+The deduplicated corpus: one prompt per line with `t` (local time), `project` and `text`. Grep it or write a short Python script. Start from the ready-made fields above, then go further:
+- verbal tics anywhere in a prompt (« du coup », « nickel »), not just at the start;
 - recurring typos;
-- the French/English ratio;
-- one-letter answers (« 1 », « y »);
 - the longest thank-you;
 - the first prompt of a flagship project;
-- what was asked on 31 December or on a bank holiday;
-- urgency words (« urgent », « vite », « asap »).
+- what was asked on the person's birthday or a local bank holiday, if they tell you the date;
+- what the prompts of `special_days` or `busiest_week` were about.
 
 Before quoting a prompt, read it in full. It must contain no secrets and no client, colleague or other private names.
 

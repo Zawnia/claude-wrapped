@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows [Kee
   - **streak**: your longest run of consecutive days, with its dates;
   - **connectors**: the MCP servers Claude called most, under readable names.
 - `facts.json` gains `best_streak_from`, the first day of the longest streak.
+- Ready-made gems in `facts.json` for custom slides ([#4](https://github.com/Zawnia/claude-wrapped/issues/4)): `longest_break`, `busiest_week`, `openers`, `urgent`, `special_days`, `one_char_prompts`, `prompt_langs`. They are documented in `references/gems.md`.
 - English version of the story: `build.py --lang en`. The skill writes the story in the language you talk to it in ([#2](https://github.com/Zawnia/claude-wrapped/issues/2)).
 - Every text of the page now lives in `assets/i18n/<lang>.json`, so a new language is one file.
 - English demo at [/en/](https://zawnia.github.io/claude-wrapped/en/), with its own fictional persona.
