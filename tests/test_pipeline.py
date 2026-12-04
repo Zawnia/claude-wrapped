@@ -63,16 +63,33 @@ class Pipeline(unittest.TestCase):
             self.assertIn("recipes-app", html)
 
     def test_demo_with_story_and_custom_slides(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            page = os.path.join(tmp, "demo.html")
-            r = run("build.py", os.path.join(EXAMPLES, "demo-facts.json"), "--story", os.path.join(EXAMPLES, "demo-story.json"),
-                    "--custom", os.path.join(EXAMPLES, "demo-custom.html"), "--out", page)
-            self.assertEqual(r.returncode, 0, r.stderr)
-            html = read(page)
-            self.assertNotIn("{{", html)
-            self.assertEqual(len(re.findall(r'<section class="s"', html)), 22)
-            self.assertIn("Camille, installe-toi bien.", html)
-            self.assertIn('data-after="hour"', html)
+        for lang, intro in (("fr", "Camille, installe-toi bien."), ("en", "Sam, get comfy.")):
+            with self.subTest(lang=lang), tempfile.TemporaryDirectory() as tmp:
+                ex, page = os.path.join(EXAMPLES, lang), os.path.join(tmp, "demo.html")
+                r = run("build.py", os.path.join(ex, "facts.json"), "--lang", lang, "--story", os.path.join(ex, "story.json"),
+                        "--custom", os.path.join(ex, "custom.html"), "--out", page)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                html = read(page)
+                self.assertNotIn("{{", html)
+                self.assertEqual(len(re.findall(r'<section class="s"', html)), 22)
+                self.assertIn(intro, html)
+                self.assertIn(f'<html lang="{lang}">', html)
+                self.assertIn('data-after="hour"', html)
+                if lang == "en":  # the English persona writes in English: any accent left is untranslated interface text
+                    self.assertIsNone(re.search(r"[àâçéèêëîïôûùüœ]", html))
+
+    def test_languages_have_the_same_keys(self):
+        d = os.path.join(ROOT, "skills", "claude-wrapped", "assets", "i18n")
+        keys = lambda x: {k + "." + s for k, v in x.items() for s in (keys(v) if isinstance(v, dict) else [""])}
+        files = {f: keys(json.loads(read(os.path.join(d, f)))) for f in os.listdir(d)}
+        ref = files.pop("fr.json")
+        for f, k in files.items():
+            self.assertEqual(k ^ ref, set(), f"{f} differs from fr.json")
+
+    def test_unknown_language_is_a_clear_error(self):
+        r = run("build.py", os.path.join(EXAMPLES, "fr", "facts.json"), "--lang", "xx", "--list")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("available: en, fr", r.stderr)
 
     def test_no_data_is_a_clear_error(self):
         with tempfile.TemporaryDirectory() as tmp:

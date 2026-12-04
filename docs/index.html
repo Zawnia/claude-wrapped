@@ -236,7 +236,7 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
   <div class="top">
     <button class="ic" id="back" type="button" aria-label="Écran précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
     <svg class="mark" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#spk"/></svg>
-    <button class="ic" id="pause" type="button" aria-label="Mettre en pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    <button class="ic" id="pause" type="button" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
   </div>
 
   <section class="s" data-c="violet" data-bg="rings" data-id="intro" data-dur="2200,3600" aria-label="Introduction">
@@ -443,7 +443,11 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
 {
 const $ = (q, r = document) => r.querySelector(q);
 const $$ = (q, r = document) => [...r.querySelectorAll(q)];
-const fmt = n => new Intl.NumberFormat('fr-FR').format(n);
+const W = {"year": 2026, "locale": "fr-FR", "t": {"screen": "Écran {i} sur {n}", "copied": "Résumé copié", "copy_blocked": "Copie bloquée par le navigateur", "file_edits": "{n} modifications de fichiers", "proj_sub": "{n} prompts sur {d} jours", "runs": "{n} lancements", "hour_cap_one": "{h} : {n} prompt", "hour_cap_other": "{h} : {n} prompts", "rank": "N° {r}", "card_aria": "Carte {name}, numéro {r}. Touche pour la retourner.", "card_first": "Première fois", "card_days": "Jours ensemble", "card_tok": "Tokens écrits", "card_share": "Part de l'année", "card_hint": "Touche la carte pour la retourner, puis à droite pour la suivante.", "card_hint_last": "Touche la carte pour la retourner."}, "hl": ["0h", "1h", "2h", "3h", "4h", "5h", "6h", "7h", "8h", "9h", "10h", "11h", "12h", "13h", "14h", "15h", "16h", "17h", "18h", "19h", "20h", "21h", "22h", "23h"], "langs": [["TypeScript", 1840], ["Markdown", 1210], ["Python", 980], ["CSS", 620], ["HTML", 540], ["JSON", 330], ["SQL", 210], ["YAML", 120], ["Shell", 80], ["Svelte", 64], ["Rust", 22], ["TOML", 14], ["SVG", 9]], "projects": [["atelier-site", 642, 58], ["budget_familial", 418, 21], ["recettes-app", 377, 44], ["notes-de-voyage", 190, 17], ["home_automation", 152, 26]], "skills": [["frontend-design", 58], ["brainstorming", 41], ["code-review", 33], ["writing-plans", 19], ["pdf", 12]], "hours": [22, 9, 3, 0, 0, 0, 1, 12, 48, 96, 120, 104, 70, 88, 130, 142, 128, 110, 150, 210, 286, 331, 240, 96], "cmds": [["git", 2104], ["npm", 1630], ["ls", 980], ["cd", 870], ["cat", 650], ["python", 610], ["grep", 540], ["node", 330], ["npx", 290], ["mkdir", 220], ["curl", 140], ["docker", 120], ["rm", 110], ["echo", 98], ["find", 80], ["sed", 76], ["pnpm", 60], ["uv", 44], ["head", 40], ["tail", 38], ["jq", 30], ["sqlite3", 22], ["make", 18], ["ffmpeg", 12]], "models": [{"f": "Sonnet", "v": "5.5", "g": ["#ffa8dc", "#ff7666"], "first": "29 sept.", "days": 61, "tok": "13,9 M", "pct": "36 %", "txt": "Ton binôme de la rentrée. Arrivé le 29 septembre, il a écrit plus d'un tiers de tout ce que Claude a produit pour toi."}, {"f": "Opus", "v": "5.5", "g": ["#d2f55a", "#62eadf"], "first": "23 sept.", "days": 40, "tok": "11,2 M", "pct": "29 %", "txt": "40 jours à tes côtés depuis le 23 septembre."}, {"f": "Sonnet", "v": "4.6", "g": ["#ffa8dc", "#ff7666"], "first": "5 janv.", "days": 112, "tok": "8,1 M", "pct": "21 %", "txt": "Celui du premier jour. Le 5 janvier, c'est lui qui a refait la page d'accueil de l'atelier."}, {"f": "Opus", "v": "4.8", "g": ["#d2f55a", "#62eadf"], "first": "2 mars", "days": 30, "tok": "3,6 M", "pct": "9 %", "txt": "30 jours à tes côtés depuis le 2 mars."}, {"f": "Haiku", "v": "4.5", "g": ["#62eadf", "#a396ff"], "first": "12 janv.", "days": 44, "tok": "1,6 M", "pct": "4 %", "txt": "44 jours à tes côtés depuis le 12 janvier."}], "summary": ["Mon Claude Wrapped 2026", "14 826 minutes avec Claude au travail", "4,8 milliards de tokens échangés", "Top projets : 1. atelier-site, 2. budget_familial, 3. recettes-app, 4. notes-de-voyage, 5. home_automation", "Top modèles : 1. Sonnet 5.5, 2. Opus 5.5, 3. Sonnet 4.6, 4. Opus 4.8, 5. Haiku 4.5", "Langage n°1 : TypeScript", "Statut : Increvable", "https://github.com/Zawnia/claude-wrapped"]};
+const nf = new Intl.NumberFormat(W.locale), pr = new Intl.PluralRules(W.locale);
+const fmt = n => nf.format(n);
+// interface text in the page's language; a key with _one/_other variants picks one from the count c
+const tr = (k, o = {}, c = o.n) => (W.t[`${k}_${pr.select(c)}`] ?? W.t[`${k}_other`] ?? W.t[k]).replace(/\{(\w+)\}/g, (_, x) => o[x]);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wb = s => esc(s).replace(/_/g, '_<wbr>'); // break long snake_case names at underscores, not mid-word
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -452,7 +456,6 @@ const set = (q, h) => { const e = $(q); if (e) e.innerHTML = h; };
 // custom slides sit after the slide named in data-after (reverse so several after one slide keep their order)
 for (const c of $$('section[data-after]').reverse()) { const ref = $(`section[data-id="${c.dataset.after}"]`); if (ref) ref.after(c); }
 
-const W = {"year": 2026, "langs": [["TypeScript", 1840], ["Markdown", 1210], ["Python", 980], ["CSS", 620], ["HTML", 540], ["JSON", 330], ["SQL", 210], ["YAML", 120], ["Shell", 80], ["Svelte", 64], ["Rust", 22], ["TOML", 14], ["SVG", 9]], "projects": [["atelier-site", 642, 58], ["budget_familial", 418, 21], ["recettes-app", 377, 44], ["notes-de-voyage", 190, 17], ["home_automation", 152, 26]], "skills": [["frontend-design", 58], ["brainstorming", 41], ["code-review", 33], ["writing-plans", 19], ["pdf", 12]], "hours": [22, 9, 3, 0, 0, 0, 1, 12, 48, 96, 120, 104, 70, 88, 130, 142, 128, 110, 150, 210, 286, 331, 240, 96], "cmds": [["git", 2104], ["npm", 1630], ["ls", 980], ["cd", 870], ["cat", 650], ["python", 610], ["grep", 540], ["node", 330], ["npx", 290], ["mkdir", 220], ["curl", 140], ["docker", 120], ["rm", 110], ["echo", 98], ["find", 80], ["sed", 76], ["pnpm", 60], ["uv", 44], ["head", 40], ["tail", 38], ["jq", 30], ["sqlite3", 22], ["make", 18], ["ffmpeg", 12]], "models": [{"f": "Sonnet", "v": "5.5", "g": ["#ffa8dc", "#ff7666"], "first": "29 sept.", "days": 61, "tok": "13,9 M", "pct": 36, "txt": "Ton binôme de la rentrée. Arrivé le 29 septembre, il a écrit plus d'un tiers de tout ce que Claude a produit pour toi."}, {"f": "Opus", "v": "5.5", "g": ["#d2f55a", "#62eadf"], "first": "23 sept.", "days": 40, "tok": "11,2 M", "pct": 29, "txt": "40 jours à tes côtés depuis le 23 septembre."}, {"f": "Sonnet", "v": "4.6", "g": ["#ffa8dc", "#ff7666"], "first": "5 janv.", "days": 112, "tok": "8,1 M", "pct": 21, "txt": "Celui du premier jour. Le 5 janvier, c'est lui qui a refait la page d'accueil de l'atelier."}, {"f": "Opus", "v": "4.8", "g": ["#d2f55a", "#62eadf"], "first": "2 mars", "days": 30, "tok": "3,6 M", "pct": 9, "txt": "30 jours à tes côtés depuis le 2 mars."}, {"f": "Haiku", "v": "4.5", "g": ["#62eadf", "#a396ff"], "first": "12 janv.", "days": 44, "tok": "1,6 M", "pct": 4, "txt": "44 jours à tes côtés depuis le 12 janvier."}], "summary": ["Mon Claude Wrapped 2026", "14 826 minutes avec Claude au travail", "4,8 milliards de tokens échangés", "Top projets : 1. atelier-site, 2. budget_familial, 3. recettes-app, 4. notes-de-voyage, 5. home_automation", "Top modèles : 1. Sonnet 5.5, 2. Opus 5.5, 3. Sonnet 4.6, 4. Opus 4.8, 5. Haiku 4.5", "Langage n°1 : TypeScript", "Statut : Increvable", "https://github.com/Zawnia/claude-wrapped"]};
 const LANGS = W.langs, PROJ = W.projects, SKILLS = W.skills, HOURS = W.hours, CMDS = W.cmds, MODELS = W.models;
 const PAL = ['#d2f55a', '#62eadf', '#ffa8dc', '#ff7666', '#b4a8ff', '#f3efe3', '#ffb05c'];
 const INK = ['#3a2bd0', '#1d1d1d', '#ff5a4c', '#2a8f86', '#6f5cff'];
@@ -464,9 +467,9 @@ const mono = s => { const w = s.split(/[\s_-]+/).filter(Boolean); return (w.leng
 const cover = name => { const h = hash(name); return `<div class="cv k${(h >> 7) % 4}" style="--p:${PAL[h % PAL.length]};--q:${INK[(h >> 4) % INK.length]}"><b>${esc(mono(name))}</b></div>`; };
 
 const top = LANGS.length ? LANGS[0][1] : 1;
-set('#langs', LANGS.slice(0, 5).map(([n, v], k) => `<li style="--k:${k}"><span class="n">${k + 1}</span><span class="nm">${esc(n)}<small>${fmt(v)} modifications de fichiers</small><i class="lb" style="--w:${(v / top * 100).toFixed(1)}%"></i></span></li>`).join(''));
-set('#projs', PROJ.map(([n, v, d], k) => `<li style="--k:${k}"><span class="n">${k + 1}</span>${cover(n)}<span class="nm">${wb(n)}<small>${fmt(v)} prompts sur ${d} jours</small></span></li>`).join(''));
-set('#skills', SKILLS.map(([n, v], k) => `<li style="--k:${k}"><span class="n">${k + 1}</span><span class="nm">${esc(n)}<small>${fmt(v)} lancements</small></span></li>`).join(''));
+set('#langs', LANGS.slice(0, 5).map(([n, v], k) => `<li style="--k:${k}"><span class="n">${k + 1}</span><span class="nm">${esc(n)}<small>${tr('file_edits', {n: fmt(v)})}</small><i class="lb" style="--w:${(v / top * 100).toFixed(1)}%"></i></span></li>`).join(''));
+set('#projs', PROJ.map(([n, v, d], k) => `<li style="--k:${k}"><span class="n">${k + 1}</span>${cover(n)}<span class="nm">${wb(n)}<small>${tr('proj_sub', {n: fmt(v), d})}</small></span></li>`).join(''));
+set('#skills', SKILLS.map(([n, v], k) => `<li style="--k:${k}"><span class="n">${k + 1}</span><span class="nm">${esc(n)}<small>${tr('runs', {n: fmt(v)})}</small></span></li>`).join(''));
 $$('[data-cover]').forEach(e => e.innerHTML = cover(e.dataset.cover));
 set('#ext', [10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(y => `<use href="#spk" y="${y}"/>`).join(''));
 set('#sp', PROJ.map(p => `<li>${wb(p[0])}</li>`).join(''));
@@ -496,7 +499,7 @@ set('#hist', HOURS.map((v, h) => `<i class="${v === hmax ? 'pk' : ''}" style="--
 const pickHour = e => {
   const r = hist.getBoundingClientRect(), h = Math.max(0, Math.min(23, Math.floor((e.clientX - r.left) / r.width * 24)));
   $$('i', hist).forEach((b, k) => b.classList.toggle('sel', k === h));
-  hcap.textContent = `${h}h : ${fmt(HOURS[h])} prompt${HOURS[h] > 1 ? 's' : ''}`;
+  hcap.textContent = tr('hour_cap', {h: W.hl[h], n: fmt(HOURS[h])}, HOURS[h]);
 };
 hist?.addEventListener('pointermove', pickHour);
 hist?.addEventListener('pointerdown', pickHour);
@@ -505,15 +508,15 @@ const deck = $('#deck');
 deck?.insertAdjacentHTML('beforeend', MODELS.slice().reverse().map((m, j) => {
   const r = MODELS.length - j, k = j + 2, name = m.f + ' ' + m.v, g = `--g1:${m.g[0]};--g2:${m.g[1]}`;
   return `<div class="x dk" data-in="${k}"${j < MODELS.length - 1 ? ` data-out="${k + 1}"` : ''}>
-    <p class="lbl">N° ${r}</p>
-    <button class="card tilt" type="button" data-nonav aria-label="Carte ${esc(name)}, numéro ${r}. Touche pour la retourner." style="${g}"><span class="in3">
+    <p class="lbl">${tr('rank', {r})}</p>
+    <button class="card tilt" type="button" data-nonav aria-label="${esc(tr('card_aria', {name, r}))}" style="${g}"><span class="in3">
       <span class="face"><span class="vert">Claude ${W.year}</span><span class="cbody">
         <span class="por">${esc(m.v)}</span><span class="cn fit">${esc(m.f)}<br>${esc(m.v)}</span>
-        <span class="cs"><span>Première fois<b>${esc(m.first)}</b></span><span>Jours ensemble<b>${m.days}</b></span><span>Tokens écrits<b>${esc(m.tok)}</b></span><span>Part de l'année<b>${m.pct} %</b></span></span>
+        <span class="cs"><span>${tr('card_first')}<b>${esc(m.first)}</b></span><span>${tr('card_days')}<b>${m.days}</b></span><span>${tr('card_tok')}<b>${esc(m.tok)}</b></span><span>${tr('card_share')}<b>${esc(m.pct)}</b></span></span>
       </span></span>
-      <span class="face back"><span class="no">N° ${r}</span><span class="bt">${esc(m.txt)}</span></span>
+      <span class="face back"><span class="no">${tr('rank', {r})}</span><span class="bt">${esc(m.txt)}</span></span>
     </span></button>
-    <p class="hint">${r > 1 ? 'Touche la carte pour la retourner, puis à droite pour la suivante.' : 'Touche la carte pour la retourner.'}</p>
+    <p class="hint">${tr(r > 1 ? 'card_hint' : 'card_hint_last')}</p>
   </div>`;
 }).join(''));
 deck?.addEventListener('click', e => { const c = e.target.closest('.card'); if (c) c.classList.toggle('flip'); });
@@ -606,7 +609,7 @@ function apply() {
   elapsed = 0;
   back.disabled = i === 0 && st === 0;
   nextBtn.hidden = i === S.length - 1;
-  pos.textContent = `Écran ${i + 1} sur ${S.length}`;
+  pos.textContent = tr('screen', {i: i + 1, n: S.length});
 }
 function go(n, k = 0) {
   if (n < 0 || n >= S.length) return;
@@ -629,7 +632,7 @@ function next() { if (!started) return; if (st < durs(S[i]).length - 1) { st++; 
 function prev() { if (!started) return; if (st > 0) { st--; apply(); } else if (i > 0) go(i - 1, durs(S[i - 1]).length - 1); }
 function setPause(p) {
   paused = p;
-  pauseBtn.setAttribute('aria-label', p ? 'Reprendre' : 'Mettre en pause');
+  pauseBtn.setAttribute('aria-pressed', p);
   pauseBtn.innerHTML = p
     ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
@@ -696,11 +699,11 @@ $('#sl')?.addEventListener('click', () => shelf.scrollBy({left: -shelf.clientWid
 $('#sr')?.addEventListener('click', () => shelf.scrollBy({left: shelf.clientWidth * .6, behavior: 'smooth'}));
 $('#again').addEventListener('click', () => go(0));
 const SUMMARY = W.summary.join('\n');
-const copyBtn = $('#copy');
+const copyBtn = $('#copy'), copyLabel = copyBtn.textContent;
 copyBtn.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(SUMMARY); copyBtn.textContent = 'Résumé copié'; }
-  catch { copyBtn.textContent = 'Copie bloquée par le navigateur'; }
-  setTimeout(() => { copyBtn.textContent = 'Copier le résumé'; }, 2400);
+  try { await navigator.clipboard.writeText(SUMMARY); copyBtn.textContent = tr('copied'); }
+  catch { copyBtn.textContent = tr('copy_blocked'); }
+  setTimeout(() => { copyBtn.textContent = copyLabel; }, 2400);
 });
 
 const roFit = new ResizeObserver(fitAll);

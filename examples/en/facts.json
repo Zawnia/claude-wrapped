@@ -1,0 +1,530 @@
+{
+ "year": 2026,
+ "git_user": "sam-dev",
+ "first_day": "2026-01-05",
+ "last_day": "2026-12-04",
+ "filled_days": 0,
+ "stats_cache_used": true,
+ "prompts": 2396,
+ "prompt_words": 61420,
+ "first_prompt": {
+  "when": "2026-01-05T08:52",
+  "project": "studio-site",
+  "text": "help me redo the studio's homepage, I want something warmer"
+ },
+ "sessions": 812,
+ "active_minutes": 21310,
+ "union_minutes": 14826,
+ "longest_session": {
+  "minutes": 412,
+  "project": "family_budget"
+ },
+ "peak_parallel": 3,
+ "peak_parallel_at": "2026-10-14T21:05",
+ "days_active": 211,
+ "best_streak": 34,
+ "weekend_days": 68,
+ "by_hour": [
+  22,
+  9,
+  3,
+  0,
+  0,
+  0,
+  1,
+  12,
+  48,
+  96,
+  120,
+  104,
+  70,
+  88,
+  130,
+  142,
+  128,
+  110,
+  150,
+  210,
+  286,
+  331,
+  240,
+  96
+ ],
+ "by_weekday": [
+  311,
+  288,
+  311,
+  264,
+  240,
+  359,
+  623
+ ],
+ "by_month": {
+  "2026-01": 160,
+  "2026-02": 142,
+  "2026-03": 198,
+  "2026-04": 231,
+  "2026-05": 176,
+  "2026-06": 154,
+  "2026-07": 88,
+  "2026-08": 41,
+  "2026-09": 362,
+  "2026-10": 401,
+  "2026-11": 377,
+  "2026-12": 66
+ },
+ "top_days_prompts": [
+  [
+   "2026-09-21",
+   74
+  ],
+  [
+   "2026-10-14",
+   66
+  ],
+  [
+   "2026-04-12",
+   58
+  ]
+ ],
+ "top_days_minutes": [
+  [
+   "2026-09-21",
+   842
+  ],
+  [
+   "2026-10-14",
+   731
+  ],
+  [
+   "2026-04-12",
+   520
+  ]
+ ],
+ "projects": [
+  {
+   "name": "studio-site",
+   "prompts": 642,
+   "minutes": 3904,
+   "days": 58,
+   "first": "2026-01-05"
+  },
+  {
+   "name": "family_budget",
+   "prompts": 418,
+   "minutes": 4710,
+   "days": 21,
+   "first": "2026-09-14"
+  },
+  {
+   "name": "recipe-app",
+   "prompts": 377,
+   "minutes": 2210,
+   "days": 44,
+   "first": "2026-04-22"
+  },
+  {
+   "name": "travel-notes",
+   "prompts": 190,
+   "minutes": 930,
+   "days": 17,
+   "first": "2026-07-03"
+  },
+  {
+   "name": "home_automation",
+   "prompts": 152,
+   "minutes": 1180,
+   "days": 26,
+   "first": "2026-10-30"
+  }
+ ],
+ "project_count": 37,
+ "tokens": {
+  "input_tokens": 9840000,
+  "output_tokens": 38650000,
+  "cache_read_input_tokens": 4521300000,
+  "cache_creation_input_tokens": 243160000
+ },
+ "tokens_total": 4812950000,
+ "models": [
+  {
+   "name": "Sonnet 5.5",
+   "messages": 18420,
+   "first": "2026-09-29",
+   "days": 61,
+   "out_tokens": 13940000
+  },
+  {
+   "name": "Opus 5.5",
+   "messages": 9310,
+   "first": "2026-09-23",
+   "days": 40,
+   "out_tokens": 11210000
+  },
+  {
+   "name": "Sonnet 4.6",
+   "messages": 21870,
+   "first": "2026-01-05",
+   "days": 112,
+   "out_tokens": 8120000
+  },
+  {
+   "name": "Opus 4.8",
+   "messages": 3940,
+   "first": "2026-03-02",
+   "days": 30,
+   "out_tokens": 3610000
+  },
+  {
+   "name": "Haiku 4.5",
+   "messages": 6120,
+   "first": "2026-01-12",
+   "days": 44,
+   "out_tokens": 1580000
+  },
+  {
+   "name": "Fable 5.1",
+   "messages": 410,
+   "first": "2026-09-07",
+   "days": 3,
+   "out_tokens": 190000
+  }
+ ],
+ "langs": [
+  [
+   "TypeScript",
+   1840
+  ],
+  [
+   "Markdown",
+   1210
+  ],
+  [
+   "Python",
+   980
+  ],
+  [
+   "CSS",
+   620
+  ],
+  [
+   "HTML",
+   540
+  ],
+  [
+   "JSON",
+   330
+  ],
+  [
+   "SQL",
+   210
+  ],
+  [
+   "YAML",
+   120
+  ],
+  [
+   "Shell",
+   80
+  ],
+  [
+   "Svelte",
+   64
+  ],
+  [
+   "Rust",
+   22
+  ],
+  [
+   "TOML",
+   14
+  ],
+  [
+   "SVG",
+   9
+  ]
+ ],
+ "tool_calls": 61240,
+ "tools": [
+  [
+   "Read",
+   18210
+  ],
+  [
+   "Bash",
+   16840
+  ],
+  [
+   "Edit",
+   11920
+  ],
+  [
+   "Grep",
+   5130
+  ],
+  [
+   "Write",
+   3410
+  ]
+ ],
+ "bash_calls": 16840,
+ "skills": [
+  [
+   "frontend-design",
+   58
+  ],
+  [
+   "superpowers:brainstorming",
+   41
+  ],
+  [
+   "code-review",
+   33
+  ],
+  [
+   "writing-plans",
+   19
+  ],
+  [
+   "pdf",
+   12
+  ],
+  [
+   "docx",
+   9
+  ]
+ ],
+ "skills_runs": 196,
+ "skills_distinct": 14,
+ "agents": [
+  [
+   "Explore",
+   120
+  ],
+  [
+   "general-purpose",
+   64
+  ],
+  [
+   "Plan",
+   26
+  ]
+ ],
+ "agents_total": 210,
+ "slash": [
+  [
+   "clear",
+   88
+  ],
+  [
+   "compact",
+   41
+  ],
+  [
+   "code-review",
+   12
+  ]
+ ],
+ "mcp": [
+  [
+   "github",
+   410
+  ],
+  [
+   "playwright",
+   180
+  ]
+ ],
+ "commands": [
+  [
+   "git",
+   2104
+  ],
+  [
+   "npm",
+   1630
+  ],
+  [
+   "ls",
+   980
+  ],
+  [
+   "cd",
+   870
+  ],
+  [
+   "cat",
+   650
+  ],
+  [
+   "python",
+   610
+  ],
+  [
+   "grep",
+   540
+  ],
+  [
+   "node",
+   330
+  ],
+  [
+   "npx",
+   290
+  ],
+  [
+   "mkdir",
+   220
+  ],
+  [
+   "curl",
+   140
+  ],
+  [
+   "docker",
+   120
+  ],
+  [
+   "rm",
+   110
+  ],
+  [
+   "echo",
+   98
+  ],
+  [
+   "find",
+   80
+  ],
+  [
+   "sed",
+   76
+  ],
+  [
+   "pnpm",
+   60
+  ],
+  [
+   "uv",
+   44
+  ],
+  [
+   "head",
+   40
+  ],
+  [
+   "tail",
+   38
+  ],
+  [
+   "jq",
+   30
+  ],
+  [
+   "sqlite3",
+   22
+  ],
+  [
+   "make",
+   18
+  ],
+  [
+   "ffmpeg",
+   12
+  ]
+ ],
+ "lines_written": 148320,
+ "files_touched": 2140,
+ "commits": 486,
+ "prs": 37,
+ "reviews": 45,
+ "interrupts": 72,
+ "tool_errors": 1390,
+ "biggest_write_lines": 1240,
+ "polite": 640,
+ "swears": 3,
+ "shouts": 0,
+ "exclaims": 18,
+ "questions": 520,
+ "pourquoi": 97,
+ "ultrathink": 4,
+ "night_prompts": 34,
+ "latest_night": {
+  "when": "2026-09-21T02:47",
+  "project": "family_budget",
+  "text": "one last thing and then bed: the grocery chart, as a pie"
+ },
+ "longest_prompt_words": 1840,
+ "short_prompts": [
+  [
+   "continue",
+   41
+  ],
+  [
+   "perfect, keep it",
+   33
+  ],
+  [
+   "make it prettier?",
+   27
+  ],
+  [
+   "go",
+   24
+  ],
+  [
+   "thanks!",
+   22
+  ]
+ ],
+ "words": [
+  [
+   "page",
+   412
+  ],
+  [
+   "color",
+   260
+  ],
+  [
+   "budget",
+   240
+  ],
+  [
+   "recipe",
+   210
+  ]
+ ],
+ "emoji": [
+  [
+   "✨",
+   14
+  ],
+  [
+   "🙏",
+   9
+  ]
+ ],
+ "most_edited_files": [
+  [
+   "styles.css",
+   214
+  ],
+  [
+   "App.tsx",
+   160
+  ],
+  [
+   "README.md",
+   92
+  ]
+ ],
+ "setup": {
+  "own_skills": [
+   "recipe-format"
+  ],
+  "claude_md_lines": 42,
+  "plugins_enabled": 4,
+  "hooks": 0
+ }
+}

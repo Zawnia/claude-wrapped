@@ -1,7 +1,7 @@
 """Assemble the wrapped page: template.html + facts.json (+ story.json overrides, + custom slides).
 
-usage: python build.py facts.json --out wrapped.html [--story story.json] [--custom custom.html]
-       python build.py facts.json --list [--story story.json]   # print every text slot and its value
+usage: python build.py facts.json --out wrapped.html [--lang fr|en] [--story story.json] [--custom custom.html]
+       python build.py facts.json --list [--lang fr|en] [--story story.json]   # print every text slot and its value
 """
 import html, json, os, re, sys
 from collections import Counter
@@ -13,30 +13,46 @@ if not args or args[0].startswith("-"):
     sys.exit(__doc__)
 opt = lambda k: args[args.index(k) + 1] if k in args else None
 HERE = os.path.dirname(os.path.abspath(__file__))
+ASSETS = os.path.join(HERE, "..", "assets")
 REPO = "https://github.com/Zawnia/claude-wrapped"
 F = json.load(open(args[0], encoding="utf-8"))
 story = json.load(open(opt("--story"), encoding="utf-8")) if opt("--story") else {}
 Y = F["year"]
 
-MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
-MOIS_C = "janv. févr. mars avr. mai juin juil. août sept. oct. nov. déc.".split()
-JOURS = "lundi mardi mercredi jeudi vendredi samedi dimanche".split()
+LANG = opt("--lang") or "fr"
+LANGS = sorted(f[:-5] for f in os.listdir(os.path.join(ASSETS, "i18n")) if f.endswith(".json"))
+if LANG not in LANGS:
+    sys.exit(f"unknown language {LANG!r}, available: {', '.join(LANGS)}")
+L = json.load(open(os.path.join(ASSETS, "i18n", LANG + ".json"), encoding="utf-8"))
+t = lambda key, **kw: L[key].format(**kw)
+
 esc = lambda s: html.escape(str(s), quote=True)
 wb = lambda s: esc(s).replace("_", "_<wbr>")  # break snake_case names at underscores, not mid-word
-fmt = lambda n: f"{round(n):,}".replace(",", " ")
+fmt = lambda n: f"{round(n):,}".replace(",", L["thousands"])
+dec = lambda x: x.replace(".", L["decimal"])
 d_ = lambda s: date.fromisoformat(s[:10])
-day = lambda d: "1er" if d.day == 1 else str(d.day)
-long = lambda s: f"{day(d_(s))} {MOIS[d_(s).month - 1]}"
-short = lambda s: f"{day(d_(s))} {MOIS_C[d_(s).month - 1]}"
 plain = lambda h: html.unescape(re.sub(r"<[^>]+>", "", h))
+
+
+def dt(s, key="date"):
+    d = d_(s)
+    return L[key].format(d=L["day_one"] if d.day == 1 else d.day, month=L["months"][d.month - 1], mon=L["months_short"][d.month - 1])
+
+
+long = lambda s: dt(s)
+short = lambda s: dt(s, "date_short")
+ampm = lambda h: dict(h12=h % 12 or 12, ap="AM" if h % 24 < 12 else "PM")
+hr = lambda h: L["midnight"] if h == 24 else L["hour"].format(h=h, **ampm(h))
+clock = lambda hm: L["clock"].format(HH=hm[:2], MM=hm[3:5], **ampm(int(hm[:2])))
 
 
 def big(n):
     if n >= 1e9:
-        x = f"{n / 1e9:.1f}".removesuffix(".0").replace(".", ",")
-        return x + (" milliard" if x == "1" else " milliards")
+        x = f"{n / 1e9:.1f}".removesuffix(".0")
+        return f"{dec(x)} {L['billion'][x != '1']}"
     if n >= 1e6:
-        return f"{round(n / 1e6)} million" + ("" if round(n / 1e6) == 1 else "s")
+        x = round(n / 1e6)
+        return f"{x} {L['million'][x != 1]}"
     return fmt(n)
 
 
@@ -46,63 +62,64 @@ def near(n, down=False):
     return fmt((n // 1000 if down else round(n / 1000)) * 1000)
 
 
-T, drop = {"year": str(Y)}, set(story.get("drop", []))
+T, drop = {"year": str(Y), "html_lang": L["lang"]}, set(story.get("drop", []))
+T.update({"t_" + k: v.format(Y=Y) for k, v in L["page"].items()})  # fixed interface text of the template
 
 # intro
 name = story.get("name")
-T["intro"] = f"{esc(name)}, installe-toi bien." if name else "Installe-toi bien."
+T["intro"] = t("intro_name", name=esc(name)) if name else t("intro")
 
 # tokens
 tok = F["tokens"]
 out, total = tok.get("output_tokens", 0), F["tokens_total"]
 T["tokens_total"], T["tokens_total_fmt"] = str(total), fmt(total)
-T["tokens_line"] = f"tokens échangés entre Claude et toi en {Y}."
-PROUST, PRINCE = 1_900_000, 25_000  # tokens in À la recherche du temps perdu / Le Petit Prince (French text)
-if out >= 2 * PROUST:
-    T["tokens_aside"] = f"Dont {big(out)} écrits par Claude&nbsp;: près de {round(out / PROUST)} fois <i>À la recherche du temps perdu</i>."
-elif out >= 2 * PRINCE:
-    T["tokens_aside"] = f"Dont {big(out)} écrits par Claude&nbsp;: près de {round(out / PRINCE)} fois <i>Le Petit Prince</i>."
+T["tokens_line"] = t("tokens_line", Y=Y)
+(BIG, big_book), (SMALL, small_book) = L["books"]  # tokens in a long and a short classic, in this language
+if out >= 2 * BIG:
+    T["tokens_aside"] = t("tokens_book", n=big(out), x=round(out / BIG), book=big_book)
+elif out >= 2 * SMALL:
+    T["tokens_aside"] = t("tokens_book", n=big(out), x=round(out / SMALL), book=small_book)
 else:
-    T["tokens_aside"] = f"Dont {fmt(out)} écrits par Claude."
+    T["tokens_aside"] = t("tokens_plain", n=fmt(out))
 
 # first prompt
 fp = F.get("first_prompt") or {"when": F["first_day"] + "T00:00", "project": "?", "text": ""}
-hm, txt = fp["when"][11:16], fp["text"]
-T["first_date"] = f"{short(fp['when'])} {hm}"
-T["first_when"] = f"Le {long(fp['when'])} à {hm}"
+hm, txt = clock(fp["when"][11:16]), fp["text"]
+T["first_date"] = t("first_date", date=short(fp["when"]), time=hm)
+T["first_when"] = t("first_when", date=long(fp["when"]), time=hm)
 T["first_text"] = esc(txt if len(txt) <= 180 else txt[:177].rstrip() + "…")
 T["first_project"] = esc(fp["project"])
-T["first_where"] = "hors de tout projet" if fp["project"] in ("?", "(home)", "(sans dossier)") else f"dans {wb(fp['project'])}"
+T["first_where"] = t("first_nowhere") if fp["project"] in ("?", "(home)", "(sans dossier)") else t("first_where", p=wb(fp["project"]))
 
 # minutes
 m, act = F["union_minutes"], F["active_minutes"]
 T["minutes"], T["minutes_fmt"] = str(m), fmt(m)
-T["minutes_labels"] = f"0:Ça démarre|{max(1, int(m * .08))}:Super|{int(m * .4)}:Prodigieux|{int(m * .8)}:Légendaire"
-uh, sh = round(m / 60), round(act / 60)
-wk = lambda h: f"&nbsp;: {h // 35} semaine{'s' if h // 35 > 1 else ''} de 35 heures" if h >= 35 else ""
-T["minutes_line"] = (f"Soit {fmt(uh)} heures où au moins une session tournait. Additionne tes sessions en parallèle et on monte à <b>{fmt(sh)} heures</b>{wk(sh)}."
-                     if sh > uh * 1.15 else f"Soit {fmt(uh)} heures{wk(uh)}.")
+T["minutes_lbl"] = L["minutes_labels"][0]
+T["minutes_labels"] = "|".join(f"{v}:{lab}" for v, lab in zip((0, max(1, int(m * .08)), int(m * .4), int(m * .8)), L["minutes_labels"]))
+uh, sh, WH = round(m / 60), round(act / 60), L["week_hours"]
+wk = lambda h: t("weeks_one" if h // WH == 1 else "weeks_other", n=h // WH) if h >= WH else ""
+T["minutes_line"] = (t("minutes_par", u=fmt(uh), s=fmt(sh), wk=wk(sh)) if sh > uh * 1.15 else t("minutes_line", u=fmt(uh), wk=wk(uh)))
 td = F["top_days_minutes"][0] if F["top_days_minutes"] else None
-T["minutes_day"] = (f"Ton jour le plus fou&nbsp;? Le {long(td[0])}, {round(td[1] / 60)} heures de travail cumulées en une seule journée."
-                    if td and td[1] >= 120 else "")
+T["minutes_day"] = t("minutes_day", date=long(td[0]), h=round(td[1] / 60)) if td and td[1] >= 120 else ""
 
 # peak hour
 H = F["by_hour"]
 h = max(range(24), key=lambda x: H[x])
-wd = JOURS[max(range(7), key=lambda x: F["by_weekday"][x])]
+wd = L["weekdays"][max(range(7), key=lambda x: F["by_weekday"][x])]
 n01 = H[0] + H[1]
-T["hour_lbl"] = "Tu es du matin" if 5 <= h < 12 else "Tu es de l'après-midi" if h < 18 else "Tu es du soir" if h < 22 else "Tu es de la nuit"
-T["hour_peak"] = f"{h}h"
-T["hour_line"] = (f"{fmt(H[h])} prompts envoyés entre {h}h et {'minuit' if h == 23 else f'{h + 1}h'}. Le {wd} est ton jour le plus chargé"
-                  + (f", et {n01} prompts sont partis entre minuit et 2h." if n01 else "."))
-T["hour_aria"] = f"Prompts par heure de la journée, pic à {h}h avec {H[h]} prompts"
+T["hour_lbl"] = L["hour_lbl"][0 if 5 <= h < 12 else 1 if h < 18 else 2 if h < 22 else 3]
+T["hour_peak"] = hr(h)
+T["hour_line"] = t("hour_line", n=fmt(H[h]), a=hr(h), b=hr(h + 1), wd=wd, tail=t("hour_night", n=n01) if n01 else t("hour_end"))
+T["hour_aria"] = t("hour_aria", h=hr(h), n=H[h])
+T["hour_axis"] = "".join(f"<span>{hr(x)}</span>" for x in (0, 6, 12, 18, 23))
 
 # languages
 langs = F["langs"]
 names = [n for n, _ in langs]
 T["lang_count"] = str(len(langs))
-T["lang_aside"] = "Et oui, on compte le YAML." if "YAML" in names else "Et oui, on compte le JSON." if "JSON" in names else "Tous comptés, même les plus discrets."
-T["kp_label"], T["kp_value"] = ("Langage n°1", esc(names[0])) if names else ("Jours actifs", str(F["days_active"]))
+T["lang_title"] = t("lang_title", n=len(langs))
+T["lang_aside"] = t("lang_yaml") if "YAML" in names else t("lang_json") if "JSON" in names else t("lang_any")
+T["kp_label"], T["kp_value"] = (t("kp_lang"), esc(names[0])) if names else (t("kp_days"), str(F["days_active"]))
 if len(langs) < 4:
     drop.add("cloud")
 if len(langs) < 2:
@@ -112,32 +129,30 @@ if len(langs) < 2:
 par, ag, P = F["peak_parallel"], F["agents_total"], max(1, F["prompts"])
 ln = F.get("latest_night")
 if par >= 4 or ag >= 300:
-    st = ("Chef d'orchestre", f"Jusqu'à {par} sessions en même temps le {long(F['peak_parallel_at'])}, {fmt(ag)} sous-agents envoyés au charbon"
-          + (f" et {fmt(F['reviews'])} revues de code" if F["reviews"] else "") + ". Tu ne codes plus, tu diriges.")
+    st = ("st_conductor", dict(par=par, date=long(F["peak_parallel_at"]), ag=fmt(ag), rev=t("st_conductor_rev", n=fmt(F["reviews"])) if F["reviews"] else ""))
 elif F["night_prompts"] >= .08 * P and ln:
-    st = ("Oiseau de nuit", f"{fmt(F['night_prompts'])} prompts envoyés entre minuit et 5h. Le plus tardif est parti à {ln['when'][11:16]}, sur {wb(ln['project'])}.")
+    st = ("st_night", dict(n=fmt(F["night_prompts"]), time=clock(ln["when"][11:16]), p=wb(ln["project"])))
 elif F["best_streak"] >= 30:
-    st = ("Increvable", f"{F['best_streak']} jours d'affilée avec Claude, {F['days_active']} jours en tout, dont {F['weekend_days']} de week-end.")
+    st = ("st_streak", dict(s=F["best_streak"], d=F["days_active"], w=F["weekend_days"]))
 elif F["skills_runs"] >= 100:
-    st = ("Accro aux skills", f"{fmt(F['skills_runs'])} lancements de skills, {F['skills_distinct']} différents. Tu as une méthode pour tout.")
+    st = ("st_skills", dict(n=fmt(F["skills_runs"]), k=F["skills_distinct"]))
 elif F["polite"] >= .1 * P:
-    st = ("Politesse incarnée", f"{fmt(F['polite'])} «&nbsp;merci&nbsp;» et «&nbsp;stp&nbsp;» en {fmt(P)} prompts. Claude s'en souviendra.")
+    st = ("st_polite", dict(n=fmt(F["polite"]), p=fmt(P)))
 else:
-    st = ("Duo inséparable", f"{F['days_active']} jours ensemble et {fmt(P)} prompts. Ça ressemble à une belle équipe.")
-T["status"], T["status_line"] = st
-bits = ([f"{fmt(F['polite'])} «&nbsp;merci&nbsp;» et «&nbsp;stp&nbsp;»"] if F["polite"] else []) + \
-       ([f"{fmt(F['interrupts'])} interruptions"] if F["interrupts"] else [])
-T["status_aside"] = f"Mention spéciale&nbsp;: {', et '.join(bits)}." if bits else ""
+    st = ("st_duo", dict(d=F["days_active"], p=fmt(P)))
+T["status"], T["status_line"] = t(st[0]), t(st[0] + "_line", **st[1])
+bits = ([t("aside_polite", n=fmt(F["polite"]))] if F["polite"] else []) + ([t("aside_interrupts", n=fmt(F["interrupts"]))] if F["interrupts"] else [])
+T["status_aside"] = t("aside", x=L["and"].join(bits)) if bits else ""
 
 # projects
 PR = F["projects"]
 T["project_count"] = str(F["project_count"])
+T["projects_title"] = t("projects_title", n=F["project_count"])
 maxmin = max((p["minutes"] for p in PR), default=0)
 for k, (key, line) in enumerate([
-        ("p1", lambda p: f"Tu l'as ouvert le {long(p['first'])} et depuis, {fmt(p['prompts'])} prompts sur {p['days']} jours. Toujours un plaisir&nbsp;!"),
-        ("p2", lambda p: f"Ouvert le {long(p['first'])}, il a gardé Claude occupé {fmt(p['minutes'] / 60)} heures."
-                         + (" Le plus gourmand de l'année." if p["minutes"] == maxmin else "")),
-        ("p3", lambda p: f"{fmt(p['prompts'])} prompts sur {p['days']} jours, depuis le {long(p['first'])}.")]):
+        ("p1", lambda p: t("p1_line", date=long(p["first"]), n=fmt(p["prompts"]), d=p["days"])),
+        ("p2", lambda p: t("p2_line", date=long(p["first"]), h=fmt(p["minutes"] / 60)) + (t("p2_max") if p["minutes"] == maxmin else "")),
+        ("p3", lambda p: t("p3_line", n=fmt(p["prompts"]), d=p["days"], date=long(p["first"])))]):
     p = PR[k] if k < len(PR) else None
     T[key + "_name"], T[key + "_name_wb"], T[key + "_line"] = (esc(p["name"]), wb(p["name"]), line(p)) if p else ("", "", "")
     if not p:
@@ -149,14 +164,11 @@ if F["project_count"] < 3:
 
 # shipped
 # an even number of non-zero tiles, so non-developers never see "0 pull requests"
-tiles = [(v, lab) for v, lab in ((F["lines_written"], "lignes écrites"), (F["files_touched"], "fichiers modifiés"),
-                                  (F["commits"], "git commit lancés"), (F["prs"], "pull requests créées"),
-                                  (F["sessions"], "sessions ouvertes"), (F["days_active"], "jours actifs")) if v][:4]
+tiles = [(v, lab) for v, lab in zip((F["lines_written"], F["files_touched"], F["commits"], F["prs"], F["sessions"], F["days_active"]), L["tiles"]) if v][:4]
 tiles = tiles[:len(tiles) // 2 * 2]
 T["shipped_tiles"] = "".join(f'<div style="--k:{k}"><b data-count="{v}" data-ms="2000">{fmt(v)}</b><span>{lab}</span></div>'
                              for k, (v, lab) in enumerate(tiles))
-T["shipped_aside"] = f"Et près de {near(F['tool_calls'])} appels d'outils" + (
-    f", dont plus de {near(F['bash_calls'], True)} en ligne de commande." if F["bash_calls"] else ".")
+T["shipped_aside"] = t("shipped_aside", n=near(F["tool_calls"]), tail=t("shipped_bash", n=near(F["bash_calls"], True)) if F["bash_calls"] else t("shipped_end"))
 if not tiles:
     drop.add("shipped")
 
@@ -164,16 +176,15 @@ if not tiles:
 sk = Counter()
 for n, v in F["skills"]:
     sk[n.split(":")[-1]] += v
-T["skills_title"] = f"En parlant de skills, tu en as lancé {F['skills_distinct']}"
-T["skills_aside"] = f"{fmt(F['skills_runs'])} lancements au total."
+T["skills_title"] = t("skills_title", n=F["skills_distinct"])
+T["skills_aside"] = t("skills_aside", n=fmt(F["skills_runs"]))
 if len(sk) < 3:
     drop.add("skills")
 
 # video club: short command names only, they have to fit on a tape spine
 cmds = [c for c in F["commands"] if len(c[0]) <= 9 and not re.match(r"[A-Z][a-z]+-[A-Z]", c[0])][:26]
 c0 = cmds[0] if cmds else ("", 0)
-T["club_line"] = (f"Il y a des <b>cd</b> qu'on n'oublie pas&nbsp;: {fmt(c0[1])}, pour être précis." if c0[0] == "cd"
-                  else f"Ta cassette la plus usée&nbsp;: <b>{esc(c0[0])}</b>, lancée {fmt(c0[1])} fois.")
+T["club_line"] = t("club_cd", n=fmt(c0[1])) if c0[0] == "cd" else t("club_line", c=esc(c0[0]), n=fmt(c0[1]))
 if len(cmds) < 8:
     drop.add("club")
 
@@ -188,50 +199,50 @@ blurbs = story.get("model_blurbs", {})
 def card(x, r):
     f, v = (x["name"].split(" ", 1) + [""])[:2]
     o = x["out_tokens"]
-    tk = f"{o / 1e6:.1f} M".replace(".", ",") if o >= 1e6 else f"{round(o / 1e3)} k" if o >= 1e3 else str(o)
-    pct = round(100 * o / tot_out)
+    tk = t("tok_m", x=dec(f"{o / 1e6:.1f}")) if o >= 1e6 else t("tok_k", x=round(o / 1e3)) if o >= 1e3 else str(o)
+    pct = t("pct", n=round(100 * o / tot_out))
     txt = blurbs.get(x["name"]) or (
-        f"Ton binôme de l'année. Arrivé le {long(x['first'])}, il a écrit {pct} % de tout ce que Claude a produit pour toi." if r == 1
-        else f"Ton tout premier modèle de l'année, le {long(x['first'])}. Le début de l'histoire." if x["name"] == earliest
-        else f"{x['days']} jours à tes côtés depuis le {long(x['first'])}.")
+        t("card_top", date=long(x["first"]), pct=pct) if r == 1
+        else t("card_first", date=long(x["first"])) if x["name"] == earliest
+        else t("card_other", d=x["days"], date=long(x["first"])))
     return {"f": f, "v": v, "g": PALS.get(f, ["#f3efe3", "#b4a8ff"]), "first": short(x["first"]), "days": x["days"], "tok": tk, "pct": pct, "txt": plain(txt)}
 
 
 cards = [card(x, k + 1) for k, x in enumerate(top5)]
 n = len(cards)
-T["models_title"] = f"Tu as travaillé avec {len(MS)} modèles" if len(MS) > 1 else "Tu as travaillé avec un seul modèle"
-T["models_sub"] = "Ton préféré se cache à l'intérieur." if n == 1 else f"Tes {['', '', 'deux', 'trois', 'quatre', 'cinq'][n]} préférés se cachent à l'intérieur."
-T["models_range"] = "N° 1" if n == 1 else f"N° 1 à {n}"
+T["models_title"] = t("models_title", n=len(MS)) if len(MS) > 1 else t("models_title_one")
+T["models_sub"] = t("models_sub_one") if n == 1 else t("models_sub", w=L["numbers"][n])
+T["models_range"] = t("models_range_one") if n == 1 else t("models_range", n=n)
 T["models_dur"] = "2800,0" + ",0" * n
 if not n:
     drop.add("models")
 
 # summary
-T["note"] = (f"Calculé depuis tes transcripts Claude Code locaux, du {long(F['first_day'])} au {long(F['last_day'])} {Y}."
-             + (" Une partie de l'année vient de l'historique des prompts et du cache de stats, les plus vieux transcripts ayant été purgés." if F["filled_days"] else "")
-             + f" Conversations claude.ai non incluses. Fait avec <a href=\"{REPO}\">claude-wrapped</a>.")
+T["note"] = (t("note", a=long(F["first_day"]), b=long(F["last_day"]), Y=Y) + (t("note_filled") if F["filled_days"] else "")
+             + t("note_end", repo=REPO))
 
 for k, v in story.items():  # story.json overrides any slot (values are HTML)
     if k in T:
         T[k] = v
 
 proj5 = [[p["name"], p["prompts"], p["days"]] for p in PR[:5]]
-W = {"year": Y, "langs": langs[:21], "projects": proj5, "skills": sk.most_common(5), "hours": H, "cmds": cmds, "models": cards,
-     "summary": [f"Mon Claude Wrapped {Y}", f"{fmt(m)} minutes avec Claude au travail",
-                 f"{big(total)}{' de' if total >= 1e6 else ''} tokens échangés",
-                 "Top projets : " + ", ".join(f"{k + 1}. {p[0]}" for k, p in enumerate(proj5)),
-                 "Top modèles : " + ", ".join(f"{k + 1}. {c['f']} {c['v']}" for k, c in enumerate(cards)),
-                 f"{T['kp_label']} : {plain(T['kp_value'])}", f"Statut : {plain(T['status'])}", REPO]}
+kv = lambda k, v: t("sum_kv", k=k, v=v)
+W = {"year": Y, "locale": L["locale"], "t": L["js"], "hl": [hr(x) for x in range(24)],
+     "langs": langs[:21], "projects": proj5, "skills": sk.most_common(5), "hours": H, "cmds": cmds, "models": cards,
+     "summary": [t("sum_title", Y=Y), t("sum_minutes", n=fmt(m)), t("sum_tokens_big" if total >= 1e6 else "sum_tokens", n=big(total)),
+                 kv(T["t_sum_projects"], ", ".join(f"{k + 1}. {p[0]}" for k, p in enumerate(proj5))),
+                 kv(T["t_sum_models"], ", ".join(f"{k + 1}. {c['f']} {c['v']}" for k, c in enumerate(cards))),
+                 kv(T["kp_label"], plain(T["kp_value"])), kv(T["t_sum_status"], plain(T["status"])), REPO]}
 T["data"] = json.dumps(W, ensure_ascii=False).replace("</", "<\\/")
 
 if "--list" in args:
     for k, v in T.items():
-        if k != "data":
+        if k != "data" and not k.startswith("t_"):
             print(f"{k:16} {v[:150]}")
     print("drop:", ", ".join(sorted(drop)) or "-")
     sys.exit()
 
-tpl = open(os.path.join(HERE, "..", "assets", "template.html"), encoding="utf-8").read()
+tpl = open(os.path.join(ASSETS, "template.html"), encoding="utf-8").read()
 for sid in drop:
     tpl = re.sub(r'<section\b[^>]*\bdata-id="%s"[^>]*>.*?</section>\s*' % re.escape(sid), "", tpl, flags=re.S)
 if opt("--custom"):

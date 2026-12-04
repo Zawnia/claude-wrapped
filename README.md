@@ -6,7 +6,7 @@
 
 <p align="center">
   Your year with Claude Code, told as a Spotify&nbsp;Wrapped–style story.<br>
-  <a href="https://zawnia.github.io/claude-wrapped/"><b>See the live demo</b></a> (a fictional user) · <a href="README.fr.md">Lire en français</a>
+  <a href="https://zawnia.github.io/claude-wrapped/en/"><b>See the live demo</b></a> (a fictional user, also <a href="https://zawnia.github.io/claude-wrapped/">in French</a>) · <a href="README.fr.md">Lire en français</a>
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ Everyone gets the classics: how many minutes, your peak hour, your top projects,
 | **The numbers** | Tokens exchanged, time spent with Claude (wall-clock and summed across parallel sessions), your busiest day |
 | **Your rhythm** | Your first prompt of the year typed back to you, your peak hour on an interactive histogram, your busiest weekday |
 | **Your craft** | The languages you touched, your top 5, lines written, files changed, commits and pull requests, skills you ran |
-| **Your status** | « Chef d'orchestre », « Oiseau de nuit », « Increvable »… picked from how you actually work |
+| **Your status** | "Conductor", "Night owl", "Unstoppable"… picked from how you actually work |
 | **Your projects** | All your projects as a mosaic, a countdown to your number one, generated cover art for each |
 | **Your space** | Your most-run shell commands as VHS tapes on a video-store shelf you can browse |
 | **Your models** | A booster pack to open and five collectible cards to flip, one per favourite model |
@@ -41,7 +41,7 @@ Everyone gets the classics: how many minutes, your peak hour, your top projects,
 
 It works on a phone (tap, swipe, long-press to pause) and on a laptop (arrows, space, `P`). It respects reduced-motion settings and fits in one self-contained file.
 
-> The story is written in **French**. An English version is the first item on the [roadmap](#contributing).
+The story comes in **English** and **French**: Claude writes it in the language you talk to it in.
 
 ## Install
 
@@ -98,9 +98,10 @@ skills/claude-wrapped/
 ├── scripts/analyze.py    ~/.claude → facts.json (one year of stats + raw material for gems)
 ├── scripts/build.py      facts.json + story.json + custom.html → one standalone page
 ├── assets/template.html  the story engine, the design and the 19 universal slides
+├── assets/i18n/          every text of the page, one JSON file per language
 └── references/           how to write a custom slide, where to find gems
-examples/                 the demo persona: facts, story overrides, custom slides
-docs/                     the live demo
+examples/                 the demo personas, one per language: facts, story overrides, custom slides
+docs/                     the live demos
 tests/                    end-to-end test on a synthetic ~/.claude
 ```
 
@@ -108,8 +109,8 @@ You can also run the scripts yourself:
 
 ```bash
 python3 skills/claude-wrapped/scripts/analyze.py facts.json            # --year 2025, --claude-dir PATH, --prompts prompts.jsonl
-python3 skills/claude-wrapped/scripts/build.py facts.json --list       # every text slot and its default value
-python3 skills/claude-wrapped/scripts/build.py facts.json --story story.json --custom custom.html --out wrapped.html
+python3 skills/claude-wrapped/scripts/build.py facts.json --list       # every text slot and its default value; --lang en|fr
+python3 skills/claude-wrapped/scripts/build.py facts.json --lang en --story story.json --custom custom.html --out wrapped.html
 ```
 
 `story.json` overrides any text slot, hides slides (`"drop"`) and sets the back of the model cards. `custom.html` holds your extra slides. See [examples/](examples) for both, and [references/slides.md](skills/claude-wrapped/references/slides.md) for the slide kit.
@@ -136,9 +137,10 @@ python3 skills/claude-wrapped/scripts/build.py facts.json --story story.json --c
 Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md); what changed in each release is in [CHANGELOG.md](CHANGELOG.md).
 
 The roadmap lives in the [issues](https://github.com/Zawnia/claude-wrapped/issues). Ideas, roughly in order:
-- an English version of the story;
-- more universal slides;
-- more gem detectors in `analyze.py`.
+- more universal slides: your months, your streak, your connectors;
+- more gem detectors in `analyze.py`;
+- more languages: one JSON file in [`assets/i18n/`](skills/claude-wrapped/assets/i18n);
+- one day, comparisons with other users ("more tokens than 87% of developers"), if we find honest data for it.
 
 ## License
 
