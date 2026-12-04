@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in the analysis, the page or the skill does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please do **not** paste your `facts.json`, your prompts or your wrapped page here: they hold private data. Describe the problem, or share only the few numbers that look wrong.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got instead. Error messages are welcome.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - analyze.py (collecting the data)
+        - build.py (building the page)
+        - The page in the browser
+        - The skill itself (what Claude does)
+        - Installation
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python version (`python --version`), Claude Code version (`claude --version`), browser if relevant.
+      placeholder: macOS 15, Python 3.13, Claude Code 2.1.220, Safari
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Claude Wrapped version
+      placeholder: v1.0.0
