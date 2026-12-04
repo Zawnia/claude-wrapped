@@ -23,6 +23,7 @@
  "peak_parallel_at": "2026-10-14T21:05",
  "days_active": 211,
  "best_streak": 34,
+ "best_streak_from": "2026-09-14",
  "weekend_days": 68,
  "by_hour": [
   22,
@@ -333,6 +334,14 @@
   [
    "playwright",
    180
+  ],
+  [
+   "plugin_productivity_notion",
+   95
+  ],
+  [
+   "0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b",
+   40
   ]
  ],
  "commands": [

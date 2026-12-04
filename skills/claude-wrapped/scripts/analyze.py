@@ -269,11 +269,13 @@ for p in prompts:
     proj_days[p[1]].add(p[0].date())
 days = sorted(set(by_day) | set(day_min))
 streak = best = 0
-prev = None
+prev = best_from = None
 for d in days:
     dd = date.fromisoformat(d)
     streak = streak + 1 if prev and (dd - prev).days == 1 else 1
-    best, prev = max(best, streak), dd
+    if streak > best:
+        best, best_from = streak, (dd - timedelta(days=streak - 1)).isoformat()
+    prev = dd
 low = [p[3].lower() for p in prompts]
 STOP = set("""le la les de des du un une et en a à au aux ce ces cette c est pour pas que qui dans sur avec il elle on
 je tu me te se ne y ou mais plus ça ca fait faire si par tout tous bien comme ai as sont être the to of and is it in i
@@ -318,7 +320,7 @@ out = {
     "active_minutes": round(active_min), "union_minutes": round(union),
     "longest_session": {"minutes": round(longest[0]), "project": longest[1]},
     "peak_parallel": len(peak[1]), "peak_parallel_at": peak[0].isoformat(timespec="minutes") if peak[0] else None,
-    "days_active": len(days), "best_streak": best,
+    "days_active": len(days), "best_streak": best, "best_streak_from": best_from,
     "weekend_days": len({p[0].date() for p in prompts if p[0].weekday() >= 5}),
     "by_hour": [sum(1 for p in prompts if p[0].hour == h) for h in range(24)],
     "by_weekday": [sum(1 for p in prompts if p[0].weekday() == d) for d in range(7)],

@@ -117,6 +117,8 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
 .in .hist i{scale:1 1;transition-delay:calc(.35s + var(--i) * 28ms),0s}
 .hist i.pk{background:var(--a)}
 .hist i.sel{background:var(--ink)}
+.hist.m12{grid-template-columns:repeat(12,minmax(0,1fr));gap:1.6cqw;height:36cqw;cursor:auto;touch-action:auto}
+.hx.m12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));text-align:center}
 .hx{display:flex;justify-content:space-between;width:100%;font:500 13px/1 var(--f);color:var(--mut);margin-top:6px}
 .cap{font:700 14px/1.3 var(--f);color:var(--ink);margin:10px 0 0;min-height:1.3em}
 .rank{list-style:none;margin:0;padding:0;width:100%;text-align:left}
@@ -293,6 +295,24 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
     </div>
   </section>
 
+  <section class="s" data-c="lime" data-bg="low" data-id="months" data-dur="7500" aria-label="{{t_a_months}}">
+    <h2 class="x t2" data-in="0">{{t_months_title}}</h2>
+    <div class="x" data-in="0" style="width:100%">
+      <div class="hist m12" role="img" aria-label="{{months_aria}}">{{months_bars}}</div>
+      <div class="hx m12" aria-hidden="true">{{months_axis}}</div>
+    </div>
+    <p class="x p" data-in="0" style="--d:1.2s">{{months_line}}</p>
+    <p class="x p mut" data-in="0" style="--d:1.8s">{{months_aside}}</p>
+  </section>
+
+  <section class="s" data-c="coral" data-bg="side" data-id="streak" data-dur="7000" aria-label="{{t_a_streak}}">
+    <p class="x lbl" data-in="0">{{t_streak_lbl}}</p>
+    <p class="x big fit" data-in="0"><span data-count="{{streak}}" data-ms="1800">{{streak}}</span></p>
+    <p class="x lbl" data-in="0">{{t_streak_unit}}</p>
+    <p class="x p" data-in="0" style="--d:1.4s">{{streak_dates}}</p>
+    <p class="x p mut" data-in="0" style="--d:2s">{{streak_year}}</p>
+  </section>
+
   <section class="s" data-c="coral" data-bg="side" data-id="cloud" data-dur="4200" aria-label="{{t_a_cloud}}">
     <div class="x cloud" data-in="0" id="cloud" aria-hidden="true"></div>
     <h2 class="x t1 xl" data-in="0">{{lang_title}}</h2>
@@ -359,6 +379,13 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
     <div class="stack">
       <div class="x" data-in="0" data-out="1"><h2 class="t1 xl">{{skills_title}}</h2></div>
       <div class="x" data-in="1"><h2 class="t2">{{t_top_skills}}</h2><ol class="rank" id="skills"></ol><p class="p mut">{{skills_aside}}</p></div>
+    </div>
+  </section>
+
+  <section class="s" data-c="cyan" data-bg="dim" data-id="connectors" data-dur="2800,7500" aria-label="{{t_a_connectors}}">
+    <div class="stack">
+      <div class="x" data-in="0" data-out="1"><h2 class="t1 xl">{{conn_title}}</h2></div>
+      <div class="x" data-in="1"><h2 class="t2">{{t_conn_top}}</h2><ol class="rank">{{conn_list}}</ol><p class="p mut">{{conn_aside}}</p></div>
     </div>
   </section>
 

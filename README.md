@@ -30,9 +30,9 @@ Everyone gets the classics: how many minutes, your peak hour, your top projects,
 | | |
 |---|---|
 | **The numbers** | Tokens exchanged, time spent with Claude (wall-clock and summed across parallel sessions), your busiest day |
-| **Your rhythm** | Your first prompt of the year typed back to you, your peak hour on an interactive histogram, your busiest weekday |
-| **Your craft** | The languages you touched, your top 5, lines written, files changed, commits and pull requests, skills you ran |
-| **Your status** | "Conductor", "Night owl", "Unstoppable"… picked from how you actually work |
+| **Your rhythm** | Your first prompt of the year typed back to you, your peak hour on an interactive histogram, your year month by month, your longest streak |
+| **Your craft** | The languages you touched, your top 5, lines written, files changed, commits and pull requests, the skills you ran, the connectors Claude called |
+| **Your status** | "Conductor", "Night owl", "Skill collector"… picked from how you actually work |
 | **Your projects** | All your projects as a mosaic, a countdown to your number one, generated cover art for each |
 | **Your space** | Your most-run shell commands as VHS tapes on a video-store shelf you can browse |
 | **Your models** | A booster pack to open and five collectible cards to flip, one per favourite model |
@@ -97,7 +97,7 @@ skills/claude-wrapped/
 ├── SKILL.md              what Claude follows, step by step
 ├── scripts/analyze.py    ~/.claude → facts.json (one year of stats + raw material for gems)
 ├── scripts/build.py      facts.json + story.json + custom.html → one standalone page
-├── assets/template.html  the story engine, the design and the 19 universal slides
+├── assets/template.html  the story engine, the design and the 22 universal slides
 ├── assets/i18n/          every text of the page, one JSON file per language
 └── references/           how to write a custom slide, where to find gems
 examples/                 the demo personas, one per language: facts, story overrides, custom slides

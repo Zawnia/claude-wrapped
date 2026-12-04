@@ -55,11 +55,14 @@ class Pipeline(unittest.TestCase):
             self.assertEqual(f["models"][0]["name"], "Opus 4.8")
             self.assertEqual(f["projects"][0]["name"], "recipes-app")
             self.assertEqual(f["polite"], 1)
+            self.assertEqual((f["best_streak"], f["best_streak_from"]), (2, "2025-03-04"))
             r = run("build.py", facts, "--out", page)
             self.assertEqual(r.returncode, 0, r.stderr)
             html = read(page)
             self.assertNotIn("{{", html)
             self.assertNotIn('data-id="club"', html)  # one command is not a shelf: the slide drops
+            for sid in ("months", "streak", "connectors"):  # one month, a two-day streak, no connector
+                self.assertNotIn(f'data-id="{sid}"', html)
             self.assertIn("recipes-app", html)
 
     def test_demo_with_story_and_custom_slides(self):
@@ -71,7 +74,9 @@ class Pipeline(unittest.TestCase):
                 self.assertEqual(r.returncode, 0, r.stderr)
                 html = read(page)
                 self.assertNotIn("{{", html)
-                self.assertEqual(len(re.findall(r'<section class="s"', html)), 22)
+                self.assertEqual(len(re.findall(r'<section class="s"', html)), 25)
+                self.assertIn(">Notion<", html)  # plugin_productivity_notion, under a readable name
+                self.assertNotIn("0f1e2d3c", html)  # a connector known only by its id is left out
                 self.assertIn(intro, html)
                 self.assertIn(f'<html lang="{lang}">', html)
                 self.assertIn('data-after="hour"', html)

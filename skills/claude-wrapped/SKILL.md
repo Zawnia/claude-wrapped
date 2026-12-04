@@ -1,6 +1,6 @@
 ---
 name: claude-wrapped
-description: "Builds a personal, Spotify-Wrapped-style year in review of someone's Claude Code usage: a self-contained interactive HTML story (tap/swipe, counting numbers, collectible model cards, a video-store shelf of their shell commands) generated from local ~/.claude data (transcripts, history.jsonl, stats-cache.json). Universal slides that work for anyone (tokens, first prompt, minutes, peak hour, languages, status, projects, what shipped, skills, models, summary) plus custom slides written for that person from their own fun facts. Use when the user asks for their Claude Wrapped, a Claude Code year in review, « mon wrapped Claude », « bilan de mon année avec Claude », or wants one for a friend or for a past year. Not for the token cost of the current session, and not for team usage dashboards."
+description: "Builds a personal, Spotify-Wrapped-style year in review of someone's Claude Code usage: a self-contained interactive HTML story (tap/swipe, counting numbers, collectible model cards, a video-store shelf of their shell commands) generated from local ~/.claude data (transcripts, history.jsonl, stats-cache.json). Universal slides that work for anyone (tokens, first prompt, minutes, peak hour, months, longest streak, languages, status, projects, what shipped, skills, connectors, models, summary) plus custom slides written for that person from their own fun facts. Use when the user asks for their Claude Wrapped, a Claude Code year in review, « mon wrapped Claude », « bilan de mon année avec Claude », or wants one for a friend or for a past year. Not for the token cost of the current session, and not for team usage dashboards."
 license: MIT
 ---
 
@@ -29,7 +29,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/build.py" "$W/facts.json" --lang en --list 
 - **When it exits with "No Claude Code data":**
   - the data lives elsewhere: pass `--claude-dir`, e.g. a colleague's copied `.claude` folder;
   - or the person only uses claude.ai: say so; this skill reads Claude Code data only.
-- **What `--list` tells you:** what the page will say untouched, and which slides drop for lack of data. Slides drop when the person has fewer than 3 distinct skills, 8 commands or 3 projects, and when no files were edited. Non-developers get a shorter story: that is expected.
+- **What `--list` tells you:** what the page will say untouched, and which slides drop for lack of data. Slides drop when the person has fewer than 3 distinct skills, 8 commands, 3 projects or 3 active months, fewer than 2 named connectors, a best streak under 3 days, and when no files were edited. Non-developers get a shorter story: that is expected.
 
 - **Language:** the language the user writes to you in, French or English. Pass the same `--lang` to every `build.py` call, and write `story.json` and the custom slides in that language.
 
@@ -82,7 +82,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/build.py" "$W/facts.json" --lang en --story
 
 For `data-after` and `drop`, in story order:
 
-`intro` `tokens` `first` `busy` `minutes` `hour` `cloud` `langs` `status` `projects` `p3` `p2` `p1` `top-projects` `shipped` `skills` `club` `models` `summary`
+`intro` `tokens` `first` `busy` `minutes` `hour` `months` `streak` `cloud` `langs` `status` `projects` `p3` `p2` `p1` `top-projects` `shipped` `skills` `connectors` `club` `models` `summary`
 
 ## Copy
 

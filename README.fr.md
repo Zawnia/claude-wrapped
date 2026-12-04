@@ -23,9 +23,9 @@ Tout le monde a les classiques : tes minutes, ton heure de pointe, tes projets p
 | | |
 |---|---|
 | **Les chiffres** | Tokens échangés, temps passé avec Claude (en temps réel et cumulé sur les sessions parallèles), ton jour le plus fou |
-| **Ton rythme** | Ton premier prompt de l'année retapé sous tes yeux, ton heure de pointe sur un histogramme à explorer, ton jour de la semaine |
-| **Ton métier** | Les langages touchés, ton top 5, lignes écrites, fichiers modifiés, commits et pull requests, skills lancés |
-| **Ton statut** | Chef d'orchestre, Oiseau de nuit, Increvable, Accro aux skills… choisi selon ta façon de travailler |
+| **Ton rythme** | Ton premier prompt de l'année retapé sous tes yeux, ton heure de pointe sur un histogramme à explorer, ton année mois par mois, ta plus longue série |
+| **Ton métier** | Les langages touchés, ton top 5, lignes écrites, fichiers modifiés, commits et pull requests, skills lancés, connecteurs appelés |
+| **Ton statut** | Chef d'orchestre, Oiseau de nuit, Accro aux skills, Politesse incarnée… choisi selon ta façon de travailler |
 | **Tes projets** | Tous tes projets en mosaïque, un compte à rebours jusqu'au n°1, une pochette générée pour chacun |
 | **Ton espace** | Tes commandes les plus lancées en cassettes VHS, sur l'étagère d'un vidéoclub à parcourir |
 | **Tes modèles** | Un paquet à ouvrir et cinq cartes à collectionner, une par modèle préféré |
