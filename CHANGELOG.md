@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-04
+
 ### Added
 
 - Three universal slides that work for every profile ([#3](https://github.com/Zawnia/claude-wrapped/issues/3)):
@@ -33,5 +35,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - 19 universal slides, the story engine, and the fictional demo persona.
 - Plugin and marketplace manifests, end-to-end tests, CI on Linux, macOS and Windows.
 
-[Unreleased]: https://github.com/Zawnia/claude-wrapped/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Zawnia/claude-wrapped/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Zawnia/claude-wrapped/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Zawnia/claude-wrapped/releases/tag/v1.0.0
