@@ -1,0 +1,70 @@
+# Contributing
+
+Thanks for helping make Claude Wrapped better. This guide covers how the project is put together and how a change gets in.
+
+## Ground rules
+
+- **No personal data, ever.** Examples, tests and screenshots use the fictional persona in `examples/` or synthetic data built in the tests. Never commit a real `facts.json`, `prompts.jsonl`, transcript or wrapped page.
+- **Standard library only.** The scripts must run on a fresh Python 3.10+ with nothing installed. The page must stay one self-contained HTML file, with Google Fonts as its only external request.
+- **Small pull requests.** One issue, one branch, one PR. Open an issue first for anything bigger than a fix, so we can agree on the approach.
+
+## Setup
+
+```bash
+git clone https://github.com/Zawnia/claude-wrapped
+cd claude-wrapped
+python -m unittest discover -s tests -v
+```
+
+To try a change on your own data without installing anything:
+
+```bash
+python skills/claude-wrapped/scripts/analyze.py /tmp/facts.json
+python skills/claude-wrapped/scripts/build.py /tmp/facts.json --out /tmp/wrapped.html
+python -m http.server --directory /tmp 8765   # then open http://localhost:8765/wrapped.html
+```
+
+To rebuild the demo after touching the template or the copy:
+
+```bash
+python skills/claude-wrapped/scripts/build.py examples/demo-facts.json --story examples/demo-story.json --custom examples/demo-custom.html --out docs/index.html
+```
+
+## Where things live
+
+| Path | What to change there |
+|---|---|
+| `skills/claude-wrapped/scripts/analyze.py` | New facts read from `~/.claude`: new numbers, new gem detectors |
+| `skills/claude-wrapped/scripts/build.py` | Default copy, rules for dropping slides, the status rules |
+| `skills/claude-wrapped/assets/template.html` | The engine, styles and universal slides |
+| `skills/claude-wrapped/SKILL.md`, `references/` | What Claude does when the skill runs |
+| `examples/` | The fictional demo persona |
+| `tests/` | End-to-end tests on a synthetic `~/.claude` |
+
+## Adding a universal slide
+
+1. Add a `<section class="s" data-id="…">` to `template.html`, with `{{slot}}` placeholders for every text that depends on the data.
+2. Fill the slots in `build.py`. Add a drop rule when a user may not have the data.
+3. Add the id to the list in `SKILL.md`.
+4. Add an assertion to the tests and rebuild the demo.
+5. Check it at 375×812 and on desktop, with reduced motion on and off.
+
+## Copy and design
+
+- The story speaks to the reader directly, one idea per screen, with numbers rather than adjectives. It teases but never mocks.
+- French copy follows French typography: `&nbsp;` before `: ? !` and inside « ».
+- The design language is fixed: charcoal ground, neon double rings, Archivo, one accent colour per slide. New slides reuse the classes listed in [references/slides.md](skills/claude-wrapped/references/slides.md).
+
+## Commits and pull requests
+
+- Use a conventional prefix in commit and PR titles: `feat:`, `fix:`, `docs:`, `chore:`, `test:`.
+- Add a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) for anything a user would notice.
+- CI runs the tests on Linux, macOS and Windows with Python 3.10 and 3.14. It must be green before merging.
+- PRs are squash-merged.
+
+## Releases
+
+The project follows [semantic versioning](https://semver.org). To cut a release:
+1. Move the Unreleased entries in `CHANGELOG.md` under the new version.
+2. Bump `version` in `.claude-plugin/plugin.json`. Claude Code uses it to offer the update to plugin users.
+3. Tag `vX.Y.Z` and publish a GitHub release with the changelog section as notes.

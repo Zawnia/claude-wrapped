@@ -133,16 +133,12 @@ python3 skills/claude-wrapped/scripts/build.py facts.json --story story.json --c
 
 ## Contributing
 
-Issues and pull requests are welcome. Ideas, roughly in order:
+Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md); what changed in each release is in [CHANGELOG.md](CHANGELOG.md).
+
+The roadmap lives in the [issues](https://github.com/Zawnia/claude-wrapped/issues). Ideas, roughly in order:
 - an English version of the story;
 - more universal slides;
 - more gem detectors in `analyze.py`.
-
-Run the tests with:
-
-```bash
-python -m unittest discover -s tests -v
-```
 
 ## License
 

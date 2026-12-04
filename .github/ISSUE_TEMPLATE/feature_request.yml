@@ -1,0 +1,22 @@
+name: Idea
+description: A new slide, a new gem detector, a better default text, anything that would make the story better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What would the reader see or feel? A sketch of the slide text helps a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Where the data comes from
+      description: Which file under ~/.claude, or which field of facts.json, would feed it? Does it work for people who don't code?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to open the pull request myself

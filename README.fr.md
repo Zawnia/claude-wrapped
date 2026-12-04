@@ -99,6 +99,6 @@ Pour l'an dernier, demande « mon Claude Wrapped 2025 ». Pour un ami, copie son
 
 ## Contribuer et licence
 
-Issues et pull requests bienvenues : la version anglaise de la story est la première idée sur la liste. Les tests se lancent avec `python -m unittest discover -s tests -v`.
+Issues et pull requests bienvenues : le guide est dans [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais), la feuille de route dans les [issues](https://github.com/Zawnia/claude-wrapped/issues).
 
 [MIT](LICENSE). Projet de fan non officiel, sans lien avec Anthropic ni Spotify. Claude est une marque d'Anthropic, Spotify Wrapped une marque de Spotify.
