@@ -1,0 +1,14 @@
+{
+  "name": "claude-wrapped",
+  "owner": {
+    "name": "Alexandre Juge"
+  },
+  "description": "Claude Wrapped: your year with Claude Code, told as a story.",
+  "plugins": [
+    {
+      "name": "wrapped",
+      "source": "./",
+      "description": "Your year with Claude Code as a Spotify-Wrapped-style story: an interactive HTML page built from your local usage, with slides written just for you."
+    }
+  ]
+}

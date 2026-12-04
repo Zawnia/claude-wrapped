@@ -1,0 +1,120 @@
+# Writing a custom slide
+
+One slide is one `<section class="s">` in `custom.html`. `build.py` inserts the file into the page. The engine then moves each section right after the universal slide named in its `data-after`. Slots such as `{{year}}`, and any other slot shown by `--list`, also work in `custom.html`.
+
+## Skeleton
+
+```html
+<section class="s" data-after="hour" data-c="lime" data-bg="side" data-dur="2600,7500" aria-label="Tes mots magiques">
+  <div class="stack">
+    <div class="x" data-in="0" data-out="1"><h2 class="t1 xl">Certains mots relancent tout.</h2><p class="p">Tu les connais par cœur.</p></div>
+    <div class="x" data-in="1">…the answer…</div>
+  </div>
+</section>
+```
+
+- **Timing** (`data-dur`):
+  - one duration in ms per step; `0` waits for a tap, so use it only on interactive slides;
+  - aim for 5 to 9 s in total and 3 steps at most.
+- **Entrances:**
+  - a `.x` element shows from step `data-in` and leaves (upwards) at step `data-out`;
+  - `style="--d:.8s"` delays it.
+- **Question then answer:** `.stack` piles its children in the same spot.
+- **Theme** (`data-c`):
+  - `lime` `violet` `coral` `cyan` `pink` `warm`;
+  - never repeat the colour of the slide before or after.
+- **Background** (`data-bg`):
+  - `rings`: rings top and bottom;
+  - `side`: slanted rings;
+  - `low`: one ring, at the bottom;
+  - `dim`: faint rings, for slides with a list or a grid.
+- **Text:** `aria-label` names the slide for screen readers. All copy is French, HTML-escaped.
+
+## Text classes
+
+| Class | Renders as |
+|---|---|
+| `t1`, `t1 xl`, `t1 huge` | Expanded headline in the theme colour, rises word by word |
+| `t2` | List heading |
+| `big` | Giant number |
+| `num` | Long big number (billions) |
+| `lbl` | Strong label above or below a number |
+| `p` | Paragraph; `<b>` for emphasis |
+| `p mut` | Grey aside |
+| `hint` | Discreet instruction |
+| `fit` | Shrinks the text until it fits; use it on `big` and `num` |
+
+Words inside `.t1` that are joined by `&nbsp;` stay together, so « 311&nbsp;fois » never breaks.
+
+## Components
+
+**Counting number**, with a label that changes on the way (optional):
+
+```html
+<p class="x lbl" data-in="0" id="pq-lab">Une fois</p>
+<p class="x big fit" data-in="0"><span data-count="311" data-ms="2400" data-lab="pq-lab" data-labels="0:Une fois|20:Souvent|150:Tout le temps">311</span></p>
+<p class="x lbl" data-in="0">«&nbsp;pourquoi&nbsp;» dans tes prompts</p>
+```
+
+- The span's initial text is the final value, already formatted. It is what shows without JavaScript and what `fit` measures.
+- `id`s must be unique across the whole page, so prefix them.
+
+**Ranking**, 3 to 5 rows, with optional proportion bars:
+
+```html
+<h2 class="x t2" data-in="0">Tes mots magiques</h2>
+<ol class="x rank" data-in="0">
+  <li style="--k:0"><span class="n">1</span><span class="nm">continue<small>35 fois</small><i class="lb" style="--w:100%"></i></span></li>
+  <li style="--k:1"><span class="n">2</span><span class="nm">vas-y<small>28 fois</small><i class="lb" style="--w:80%"></i></span></li>
+</ol>
+```
+
+`--k` sets the order of appearance and `--w` the bar width (value ÷ max).
+
+**Typing terminal** that types a prompt. Read the prompt first: no secret, no client, colleague or private name.
+
+```html
+<div class="term"><div class="tb"><i></i><i></i><i></i><span>my-project</span></div>
+  <p><span class="pr">&gt;</span> <span data-type="on en est où ?"></span><span class="caret"></span></p></div>
+```
+
+**2×2 grid** of numbers:
+
+```html
+<div class="x g4" data-in="0">
+  <div style="--k:0"><b data-count="4387" data-ms="2000">4&#8239;387</b><span>erreurs encaissées</span></div>
+  …
+</div>
+```
+
+**Generated cover** for a name (project, file): `<div class="x cvbig" data-in="0" data-cover="styles.css"></div>`. The pattern and colours come from a hash of the name.
+
+**Script.** A `<script>` inside the section is allowed to generate content, for example 12 monthly bars.
+- It runs before the engine and must only touch its own section.
+- For bars, reuse `.hist` with `<i style="--i:k;--h:NN%">` children. Don't use `id="hist"`: it is taken.
+
+## Checking
+
+1. Serve the page's folder over http: `python3 -m http.server 8765 --bind 127.0.0.1`.
+2. Open it in your browser tool at 375×812. Reload, then inject this helper:
+
+```js
+window.k = key => dispatchEvent(new KeyboardEvent('keydown', {key}));
+window.goTo = async (n, step = 0, wait = 1800) => {
+  if (document.getElementById('pause').getAttribute('aria-label') !== 'Reprendre') k('p');
+  for (let g = 0; g < 120; g++) {
+    const s = document.querySelector('.s.on'), idx = [...document.querySelectorAll('.s')].indexOf(s), cur = +(s.dataset.step || 0);
+    if (idx === n && cur === step) break;
+    k(idx < n || (idx === n && cur < step) ? 'ArrowRight' : 'ArrowLeft');
+  }
+  await new Promise(r => setTimeout(r, wait));
+  return document.getElementById('pos').textContent;
+};
+```
+
+3. For each slide, call `goTo(index, step)`, wait 1 s, then screenshot. A screenshot can show the previous frame; when in doubt, wait and take it again.
+4. Check that:
+   - no text is cut off or overflows;
+   - neighbouring slides have different colours;
+   - the console shows no errors.
+5. Then do one pass at desktop size, stop the server and delete anything you created to serve it.

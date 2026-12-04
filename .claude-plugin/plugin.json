@@ -1,0 +1,13 @@
+{
+  "name": "wrapped",
+  "version": "1.0.0",
+  "description": "Your year with Claude Code as a Spotify-Wrapped-style story: an interactive HTML page built from your local usage, with slides written just for you.",
+  "author": {
+    "name": "Alexandre Juge",
+    "url": "https://github.com/Zawnia"
+  },
+  "homepage": "https://github.com/Zawnia/claude-wrapped",
+  "repository": "https://github.com/Zawnia/claude-wrapped",
+  "license": "MIT",
+  "keywords": ["claude-code", "skill", "wrapped", "year-in-review", "stats", "story"]
+}

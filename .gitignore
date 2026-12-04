@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# Personal outputs: never commit your own data
+facts.json
+prompts.jsonl
+story.json
+custom.html
+claude-wrapped-*.html
+
+# Local tooling
+.claude/settings.local.json
+.playwright-mcp/
+.DS_Store

@@ -1,0 +1,85 @@
+"""End-to-end check on a synthetic ~/.claude: analyze -> facts.json -> build -> page. Run: python -m unittest discover -s tests"""
+import json, os, re, subprocess, sys, tempfile, unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS = os.path.join(ROOT, "skills", "claude-wrapped", "scripts")
+EXAMPLES = os.path.join(ROOT, "examples")
+
+
+def read(path):
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def run(script, *args):
+    return subprocess.run([sys.executable, "-I", os.path.join(SCRIPTS, script), *args], capture_output=True, text=True, encoding="utf-8")
+
+
+def entry(uuid, ts, kind, content, **extra):
+    e = {"uuid": uuid, "timestamp": ts, "type": kind, "sessionId": "s1", "cwd": "/home/ada/recipes-app", "message": {"content": content}}
+    e["message"].update(extra.pop("message", {}))
+    e.update(extra)
+    return json.dumps(e, separators=(",", ":"))  # compact, like real transcripts
+
+
+def fake_claude_dir(root):
+    proj = os.path.join(root, "projects", "-home-ada-recipes-app")
+    os.makedirs(proj)
+    lines = [
+        entry("u1", "2025-03-04T09:00:00.000Z", "user", "make the recipe list sortable"),
+        entry("a1", "2025-03-04T09:01:00.000Z", "assistant", [
+            {"type": "tool_use", "id": "t1", "name": "Edit", "input": {"file_path": "/home/ada/recipes-app/app.py", "new_string": "a\nb\nc"}},
+            {"type": "tool_use", "id": "t2", "name": "Bash", "input": {"command": "git commit -m 'sort recipes'"}},
+            {"type": "tool_use", "id": "t3", "name": "Skill", "input": {"skill": "superpowers:brainstorming"}}],
+            message={"id": "m1", "model": "claude-opus-4-8", "usage": {"input_tokens": 100, "output_tokens": 2000}}),
+        entry("u2", "2025-03-04T09:05:00.000Z", "user", "continue"),
+        entry("u2", "2025-03-04T09:05:00.000Z", "user", "continue"),  # resumed sessions copy history: must count once
+        entry("u3", "2025-03-05T22:10:00.000Z", "user", "merci, parfait"),
+    ]
+    with open(os.path.join(proj, "s1.jsonl"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+
+
+class Pipeline(unittest.TestCase):
+    def test_analyze_then_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cd = os.path.join(tmp, ".claude")
+            fake_claude_dir(cd)
+            facts, page = os.path.join(tmp, "facts.json"), os.path.join(tmp, "page.html")
+            r = run("analyze.py", facts, "--claude-dir", cd, "--year", "2025", "--prompts", os.path.join(tmp, "p.jsonl"))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            f = json.loads(read(facts))
+            self.assertEqual(f["prompts"], 3)
+            self.assertEqual((f["commits"], f["lines_written"], f["skills_runs"]), (1, 3, 1))
+            self.assertEqual(f["langs"], [["Python", 1]])
+            self.assertEqual(f["models"][0]["name"], "Opus 4.8")
+            self.assertEqual(f["projects"][0]["name"], "recipes-app")
+            self.assertEqual(f["polite"], 1)
+            r = run("build.py", facts, "--out", page)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            html = read(page)
+            self.assertNotIn("{{", html)
+            self.assertNotIn('data-id="club"', html)  # one command is not a shelf: the slide drops
+            self.assertIn("recipes-app", html)
+
+    def test_demo_with_story_and_custom_slides(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            page = os.path.join(tmp, "demo.html")
+            r = run("build.py", os.path.join(EXAMPLES, "demo-facts.json"), "--story", os.path.join(EXAMPLES, "demo-story.json"),
+                    "--custom", os.path.join(EXAMPLES, "demo-custom.html"), "--out", page)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            html = read(page)
+            self.assertNotIn("{{", html)
+            self.assertEqual(len(re.findall(r'<section class="s"', html)), 22)
+            self.assertIn("Camille, installe-toi bien.", html)
+            self.assertIn('data-after="hour"', html)
+
+    def test_no_data_is_a_clear_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = run("analyze.py", os.path.join(tmp, "f.json"), "--claude-dir", tmp)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("No Claude Code data", r.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
