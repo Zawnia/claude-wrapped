@@ -535,5 +535,59 @@
   "claude_md_lines": 42,
   "plugins_enabled": 4,
   "hooks": 0
+ },
+ "longest_break": {
+  "days": 16,
+  "after": "2026-08-03",
+  "back": "2026-08-20"
+ },
+ "busiest_week": {
+  "from": "2026-10-12",
+  "prompts": 131
+ },
+ "openers": [
+  [
+   "et si",
+   48
+  ],
+  [
+   "tu peux",
+   41
+  ],
+  [
+   "en fait",
+   22
+  ]
+ ],
+ "urgent": 17,
+ "special_days": [
+  {
+   "day": "2026-02-14",
+   "what": "valentine",
+   "prompts": 6
+  },
+  {
+   "day": "2026-11-13",
+   "what": "friday_13",
+   "prompts": 9
+  }
+ ],
+ "one_char_prompts": [
+  [
+   "y",
+   31
+  ],
+  [
+   "1",
+   12
+  ],
+  [
+   "?",
+   5
+  ]
+ ],
+ "prompt_langs": {
+  "fr": 1840,
+  "en": 210
  }
 }
