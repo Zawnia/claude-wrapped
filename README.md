@@ -29,7 +29,7 @@ Everyone gets the classics: how many minutes, your peak hour, your top projects,
 
 | | |
 |---|---|
-| **The numbers** | Tokens exchanged, time spent with Claude (wall-clock and summed across parallel sessions), your busiest day |
+| **The numbers** | Tokens exchanged, what your year would have cost at API prices next to the average Anthropic publishes, time spent with Claude (wall-clock and summed across parallel sessions), your busiest day |
 | **Your rhythm** | Your first prompt of the year typed back to you, your peak hour on an interactive histogram, your year month by month, your longest streak |
 | **Your craft** | The languages you touched, your top 5, lines written, files changed, commits and pull requests, the skills you ran, the connectors Claude called |
 | **Your status** | "Conductor", "Night owl", "Skill collector"… picked from how you actually work |
@@ -97,12 +97,14 @@ skills/claude-wrapped/
 ├── SKILL.md              what Claude follows, step by step
 ├── scripts/analyze.py    ~/.claude → facts.json (one year of stats + raw material for gems)
 ├── scripts/build.py      facts.json + story.json + custom.html → one standalone page
-├── assets/template.html  the story engine, the design and the 22 universal slides
+├── assets/template.html  the story engine, the design and the 23 universal slides
 ├── assets/i18n/          every text of the page, one JSON file per language
+├── assets/prices.json    API prices per model, copied from pydantic/genai-prices
 └── references/           how to write a custom slide, where to find gems
 examples/                 the demo personas, one per language: facts, story overrides, custom slides
 docs/                     the live demos
 tests/                    end-to-end test on a synthetic ~/.claude
+tools/update_prices.py    refreshes assets/prices.json (maintainers)
 ```
 
 You can also run the scripts yourself:
@@ -122,6 +124,7 @@ python3 skills/claude-wrapped/scripts/build.py facts.json --lang en --story stor
 - **Peak parallel sessions.** The most sessions active within the same 5-minute window.
 - **Languages.** File extensions of the files Claude edited or wrote. **Commits and PRs** are the `git commit` and `gh pr create` commands Claude ran.
 - **Times.** In your machine's local time zone.
+- **API cost.** Each message's tokens at the public price of its model: input, 5-minute and 1-hour cache writes, cache reads, output, fast mode. The prices are a copy of [pydantic/genai-prices](https://github.com/pydantic/genai-prices). The comparison is with the average Anthropic publishes for Claude Code in companies: about $13 per developer per active day, and under $30 for 90% of them ([source](https://code.claude.com/docs/en/costs)).
 
 ### Known limits
 
@@ -140,7 +143,7 @@ The roadmap lives in the [issues](https://github.com/Zawnia/claude-wrapped/issue
 - more universal slides: your months, your streak, your connectors;
 - more gem detectors in `analyze.py`;
 - more languages: one JSON file in [`assets/i18n/`](skills/claude-wrapped/assets/i18n);
-- one day, comparisons with other users ("more tokens than 87% of developers"), if we find honest data for it.
+- one day, comparisons with other users ("more tokens than 87% of developers"), if we find honest data for it. Until then, the cost slide compares you with the average Anthropic publishes.
 
 ## License
 

@@ -82,6 +82,21 @@ elif out >= 2 * SMALL:
 else:
     T["tokens_aside"] = t("tokens_plain", n=fmt(out))
 
+# API cost, against what Anthropic publishes for Claude Code in companies: about $13 per developer per active day,
+# under $30 for 90% of them. https://code.claude.com/docs/en/costs, read 2026-12-07: update the three values together.
+AVG_DAY, P90_DAY, AVG_AS_OF = 13, 30, "2026-12-07"
+usd = F.get("api_cost_usd", 0)
+day_usd = usd / max(1, F["days_active"])
+money = lambda v: t("usd", n=fmt(v) if v >= 10 else dec(f"{v:.2f}"))
+ratio, avg = day_usd / AVG_DAY, money(AVG_DAY)
+T["cost_total"] = t("usd", n=f'<span data-count="{round(usd)}" data-ms="2400">{fmt(usd)}</span>')
+T["cost_line"], T["cost_day"] = t("cost_line"), money(day_usd)
+T["cost_vs"] = (t("cost_less", avg=avg) if ratio < .9 else t("cost_same", avg=avg) if ratio < 1.1
+                else t("cost_more", x=str(round(ratio)) if ratio >= 10 else dec(f"{ratio:.1f}"), avg=avg) + (t("cost_p90") if day_usd > P90_DAY else ""))
+T["cost_src"] = t("cost_src", date=long(AVG_AS_OF).replace(" ", "&nbsp;"), y=AVG_AS_OF[:4])
+if usd < 1 or F.get("api_cost_unpriced", 1) > .2:  # an older facts.json, or too many tokens from models without a price
+    drop.add("cost")
+
 # first prompt
 fp = F.get("first_prompt") or {"when": F["first_day"] + "T00:00", "project": "?", "text": ""}
 hm, txt = clock(fp["when"][11:16]), fp["text"]

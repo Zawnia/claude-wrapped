@@ -40,6 +40,7 @@ python $B examples/en/facts.json --lang en --story examples/en/story.json --cust
 | `skills/claude-wrapped/scripts/build.py` | Default copy, rules for dropping slides, the status rules |
 | `skills/claude-wrapped/assets/template.html` | The engine, styles and universal slides |
 | `skills/claude-wrapped/assets/i18n/` | Every text of the page, one file per language |
+| `skills/claude-wrapped/assets/prices.json` | API prices per model. Don't edit it by hand: run `python tools/update_prices.py` (needs PyYAML) to copy the latest [genai-prices](https://github.com/pydantic/genai-prices) data |
 | `skills/claude-wrapped/SKILL.md`, `references/` | What Claude does when the skill runs |
 | `examples/fr`, `examples/en` | The fictional demo personas |
 | `tests/` | End-to-end tests on a synthetic `~/.claude` |

@@ -22,7 +22,7 @@ Tout le monde a les classiques : tes minutes, ton heure de pointe, tes projets p
 
 | | |
 |---|---|
-| **Les chiffres** | Tokens échangés, temps passé avec Claude (en temps réel et cumulé sur les sessions parallèles), ton jour le plus fou |
+| **Les chiffres** | Tokens échangés, ce que ton année aurait coûté au prix de l'API face à la moyenne publiée par Anthropic, temps passé avec Claude (en temps réel et cumulé sur les sessions parallèles), ton jour le plus fou |
 | **Ton rythme** | Ton premier prompt de l'année retapé sous tes yeux, ton heure de pointe sur un histogramme à explorer, ton année mois par mois, ta plus longue série |
 | **Ton métier** | Les langages touchés, ton top 5, lignes écrites, fichiers modifiés, commits et pull requests, skills lancés, connecteurs appelés |
 | **Ton statut** | Chef d'orchestre, Oiseau de nuit, Accro aux skills, Politesse incarnée… choisi selon ta façon de travailler |
@@ -87,6 +87,7 @@ Pour l'an dernier, demande « mon Claude Wrapped 2025 ». Pour un ami, copie son
 - **Minutes.** Le temps compte tant qu'il y a moins de 15 minutes de silence entre deux événements d'une session. Le chiffre principal est en temps réel (sessions parallèles fusionnées) ; le chiffre cumulé les additionne.
 - **Langages.** Extensions des fichiers que Claude a modifiés. **Commits et PR** : les `git commit` et `gh pr create` lancés par Claude.
 - **Heures.** Dans le fuseau local de ta machine.
+- **Coût API.** Les tokens de chaque message au prix public de son modèle : entrée, écritures de cache de 5 minutes et d'une heure, lectures de cache, sortie, mode rapide. Les prix sont une copie de [pydantic/genai-prices](https://github.com/pydantic/genai-prices). La comparaison se fait avec la moyenne qu'Anthropic publie pour Claude Code en entreprise : environ 13 $ par développeur et par jour actif, et moins de 30 $ pour 90 % d'entre eux ([source](https://code.claude.com/docs/en/costs)).
 
 ## Limites
 
