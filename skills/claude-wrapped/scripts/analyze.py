@@ -41,6 +41,46 @@ def model_name(m):
     return x.group(1).capitalize(), x.group(2) + ("." + x.group(3) if x.group(3) else "")
 
 
+TOK_KEYS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+# API prices per model, a copy of pydantic/genai-prices (MIT) that tools/update_prices.py refreshes
+PRICES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "prices.json"), encoding="utf-8"))["models"]
+price_entry = {}
+
+
+def matches(rule, m):
+    if "or" in rule:
+        return any(matches(r, m) for r in rule["or"])
+    if "and" in rule:
+        return all(matches(r, m) for r in rule["and"])
+    op, v = next(iter(rule.items()))
+    if op == "regex":
+        return re.search(v, m) is not None
+    return {"equals": m == v, "starts_with": m.startswith(v), "ends_with": m.endswith(v), "contains": v in m}.get(op, False)
+
+
+def api_price(model, u, day, prompt=None):
+    """Dollar price of one usage record at API rates, None when the model has no known price.
+    prompt: tokens in the request, which pick long-prompt tiers; by default the record is one request."""
+    m = (model or "").split("[")[0]  # claude-opus-4-8[1m] -> claude-opus-4-8
+    if m not in price_entry:
+        price_entry[m] = next((e for e in PRICES if matches(e["match"], m)), None)
+    e = price_entry[m]
+    if not e:
+        return None
+    p = e["fast"] if u.get("speed") == "fast" and "fast" in e else e["prices"]
+    if isinstance(p, list):  # prices that changed over time: the last one in force that day
+        p = ([x["prices"] for x in p if x.get("constraint", {}).get("start_date", "") <= day] or [p[0]["prices"]])[-1]
+    n = lambda k: u.get(k) or 0
+    w, w1h = n("cache_creation_input_tokens"), (u.get("cache_creation") or {}).get("ephemeral_1h_input_tokens") or 0
+    if prompt is None:
+        prompt = n("input_tokens") + n("cache_read_input_tokens") + w
+    rate = lambda k: (next((t["price"] for t in reversed(p[k]["tiers"]) if prompt > t["start"]), p[k]["base"])
+                      if isinstance(p.get(k), dict) else p.get(k, 0))
+    r1h = rate("cache_write_1h_mtok" if "cache_write_1h_mtok" in p else "cache_write_mtok")
+    return (rate("input_mtok") * n("input_tokens") + rate("cache_read_mtok") * n("cache_read_input_tokens")
+            + rate("output_mtok") * n("output_tokens") + rate("cache_write_mtok") * (w - w1h) + r1h * w1h) / 1e6
+
+
 EXT = {".py": "Python", ".md": "Markdown", ".mdx": "Markdown", ".ts": "TypeScript", ".tsx": "TypeScript",
        ".js": "JavaScript", ".jsx": "JavaScript", ".mjs": "JavaScript", ".cjs": "JavaScript", ".html": "HTML",
        ".htm": "HTML", ".sql": "SQL", ".rs": "Rust", ".svelte": "Svelte", ".yml": "YAML", ".yaml": "YAML",
@@ -69,6 +109,7 @@ model_first, model_days = {}, defaultdict(set)
 seen_msg, seen_uuid, seen_tool = set(), set(), set()
 sess_events, sess_project = defaultdict(list), {}
 lines_written = commits = prs = interrupts = tool_errors = biggest_write = 0
+api_usd = api_unpriced = cache_1h = 0
 files_touched = set()
 
 files = glob.glob(os.path.join(HOME, "projects", "**", "*.jsonl"), recursive=True)
@@ -132,8 +173,14 @@ for n, f in enumerate(files):
                     if ts >= TOK_FROM:
                         model_out[key] += u.get("output_tokens") or 0
                 if ts >= TOK_FROM:
-                    for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"):
+                    for k in TOK_KEYS:
                         tok[k] += u.get(k) or 0
+                    cache_1h += (u.get("cache_creation") or {}).get("ephemeral_1h_input_tokens") or 0
+                    c = api_price(model, u, ts[:10])
+                    if c is None:
+                        api_unpriced += sum(u.get(k) or 0 for k in TOK_KEYS)
+                    else:
+                        api_usd += c
             for c in content if isinstance(content, list) else []:
                 if not isinstance(c, dict) or c.get("type") != "tool_use" or c.get("id") in seen_tool:
                     continue
@@ -192,6 +239,8 @@ if sc:
                 model_days[key].add(d["date"])
     MAP = {"inputTokens": "input_tokens", "outputTokens": "output_tokens",
            "cacheReadInputTokens": "cache_read_input_tokens", "cacheCreationInputTokens": "cache_creation_input_tokens"}
+    # shortcut: the stats cache doesn't split cache writes by duration, so they take the 1-hour share seen in transcripts
+    h1 = cache_1h / tok["cache_creation_input_tokens"] if tok["cache_creation_input_tokens"] else 1
     for m, v in sc.get("modelUsage", {}).items():
         share = tot_in[m] / tot_all[m] if tot_all[m] else 0  # shortcut: scales all-time totals by this year's share of daily tokens
         nm = model_name(m)
@@ -199,6 +248,13 @@ if sc:
             model_out[" ".join(nm)] += round(v.get("outputTokens", 0) * share)
         for a, b in MAP.items():
             tok[b] += round(v.get(a, 0) * share)
+        u = {b: v.get(a, 0) * share for a, b in MAP.items()}
+        u["cache_creation"] = {"ephemeral_1h_input_tokens": u["cache_creation_input_tokens"] * h1}
+        c = api_price(m, u, sc.get("lastComputedDate", YEAR), prompt=0)  # shortcut: totals, not requests: base prices, no long-prompt tier
+        if c is None:
+            api_unpriced += sum(u[k] for k in TOK_KEYS)
+        else:
+            api_usd += c
     act = [x for x in sc.get("dailyActivity", []) if x["date"].startswith(YEAR)]
     early_sessions = sum(x.get("sessionCount", 0) for x in act)
     early_tool_calls = sum(x.get("toolCallCount", 0) for x in act)
@@ -356,6 +412,7 @@ out = {
                   "first": proj_first[k]} for k, v in proj_prompts.most_common() if k not in ("?", "(home)", "(sans dossier)")][:15],
     "project_count": len([k for k in proj_prompts if k not in ("?", "(home)", "(sans dossier)")]),
     "tokens": dict(tok), "tokens_total": sum(tok.values()),
+    "api_cost_usd": round(api_usd, 2), "api_cost_unpriced": round(api_unpriced / max(1, sum(tok.values())), 3),
     "models": sorted(({"name": k, "messages": model_msgs[k], "first": model_first[k], "days": len(model_days[k]),
                        "out_tokens": model_out[k]} for k in model_first), key=lambda m: -m["out_tokens"]),
     "langs": exts.most_common(),

@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- **cost** slide, right after the tokens: what the year would have cost at API prices, and the cost per active day next to the average Anthropic publishes for Claude Code in companies ([#5](https://github.com/Zawnia/claude-wrapped/issues/5)).
+  - Each message is priced with its own model's rates, including 1-hour cache writes, long-prompt tiers and fast mode.
+  - The prices are a copy of [pydantic/genai-prices](https://github.com/pydantic/genai-prices) in `assets/prices.json`, refreshed with `tools/update_prices.py`.
+  - The slide drops when the year comes to under a dollar, or when more than 20% of the tokens come from models with no known price.
+
 ## [1.1.0] - 2026-12-04
 
 ### Added

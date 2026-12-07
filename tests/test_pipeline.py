@@ -34,6 +34,13 @@ def fake_claude_dir(root):
             {"type": "tool_use", "id": "t4", "name": "mcp__github__create_issue", "input": {}},
             {"type": "tool_use", "id": "t5", "name": "mcp__ccd_turn__update_plan", "input": {}}],
             message={"id": "m1", "model": "claude-opus-4-8", "usage": {"input_tokens": 100, "output_tokens": 2000}}),
+        entry("a2", "2025-03-04T09:02:00.000Z", "assistant", [], message={"id": "m2", "model": "claude-opus-5-5", "usage": {
+            "input_tokens": 1000, "cache_read_input_tokens": 1_000_000, "cache_creation_input_tokens": 20_000, "output_tokens": 1000,
+            "cache_creation": {"ephemeral_5m_input_tokens": 10_000, "ephemeral_1h_input_tokens": 10_000}, "speed": "fast"}}),
+        entry("a3", "2025-03-04T09:03:00.000Z", "assistant", [], message={"id": "m3", "model": "claude-haiku-5-5", "usage": {
+            "input_tokens": 150_000, "output_tokens": 1000}}),  # a prompt over 100k tokens: Haiku 5.5's higher tier
+        entry("a4", "2025-03-04T09:04:00.000Z", "assistant", [], message={"id": "m4", "model": "claude-nova-1", "usage": {
+            "input_tokens": 50_000, "output_tokens": 0}}),  # no price known for this model
         entry("u2", "2025-03-04T09:05:00.000Z", "user", "continue"),
         entry("u2", "2025-03-04T09:05:00.000Z", "user", "continue"),  # resumed sessions copy history: must count once
         entry("u3", "2025-03-05T22:10:00.000Z", "user", "merci, parfait"),
@@ -69,12 +76,15 @@ class Pipeline(unittest.TestCase):
             self.assertEqual(f["special_days"], [{"day": "2025-12-25", "what": "christmas", "prompts": 2}])
             self.assertEqual(f["one_char_prompts"], [["y", 1]])
             self.assertEqual(f["prompt_langs"], {"en": 2})
+            # API prices: Opus 4.8 0.0505 + Opus 5.5 fast (5m and 1h cache writes) 0.708 + Haiku 5.5 over 100k 0.0775
+            self.assertEqual(f["api_cost_usd"], 0.84)
+            self.assertEqual(f["api_cost_unpriced"], 0.041)  # 50,000 of 1,225,100 tokens
             r = run("build.py", facts, "--out", page)
             self.assertEqual(r.returncode, 0, r.stderr)
             html = read(page)
             self.assertNotIn("{{", html)
             self.assertNotIn('data-id="club"', html)  # one command is not a shelf: the slide drops
-            for sid in ("months", "streak", "connectors"):  # one month, a two-day streak, no connector
+            for sid in ("months", "streak", "connectors", "cost"):  # one month, a two-day streak, no connector, under a dollar
                 self.assertNotIn(f'data-id="{sid}"', html)
             self.assertIn("recipes-app", html)
 
@@ -87,7 +97,8 @@ class Pipeline(unittest.TestCase):
                 self.assertEqual(r.returncode, 0, r.stderr)
                 html = read(page)
                 self.assertNotIn("{{", html)
-                self.assertEqual(len(re.findall(r'<section class="s"', html)), 25)
+                self.assertEqual(len(re.findall(r'<section class="s"', html)), 26)
+                self.assertIn('data-id="cost"', html)
                 self.assertIn(">Notion<", html)  # plugin_productivity_notion, under a readable name
                 self.assertNotIn("0f1e2d3c", html)  # a connector known only by its id is left out
                 self.assertIn(intro, html)
@@ -95,6 +106,27 @@ class Pipeline(unittest.TestCase):
                 self.assertIn('data-after="hour"', html)
                 if lang == "en":  # the English persona writes in English: any accent left is untranslated interface text
                     self.assertIsNone(re.search(r"[àâçéèêëîïôûùüœ]", html))
+
+    def test_cost_against_anthropic_average(self):
+        f = json.loads(read(os.path.join(EXAMPLES, "en", "facts.json")))
+        for per_day, unpriced, want, unwanted in (
+                (40, 0, ["$40", "3.1× the average", "More than 90% of them."], []),
+                (20, 0, ["1.5× the average"], ["More than 90%"]),
+                (13, 0, ["Right on the average"], []),
+                (6, 0, ["$6.00", "Below the average", "$13 a day"], []),
+                (20, .5, [], ['data-id="cost"'])):  # half the tokens have no price: no slide
+            with self.subTest(per_day=per_day, unpriced=unpriced), tempfile.TemporaryDirectory() as tmp:
+                f.update(api_cost_usd=per_day * f["days_active"], api_cost_unpriced=unpriced)
+                facts, page = os.path.join(tmp, "facts.json"), os.path.join(tmp, "page.html")
+                with open(facts, "w", encoding="utf-8") as fh:
+                    json.dump(f, fh)
+                r = run("build.py", facts, "--lang", "en", "--out", page)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                html = read(page)
+                for s in want:
+                    self.assertTrue(s in html, f"missing {s!r}")  # not assertIn: it would print the whole page
+                for s in unwanted:
+                    self.assertFalse(s in html, f"unexpected {s!r}")
 
     def test_languages_have_the_same_keys(self):
         d = os.path.join(ROOT, "skills", "claude-wrapped", "assets", "i18n")

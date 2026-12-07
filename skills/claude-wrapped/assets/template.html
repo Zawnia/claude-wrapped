@@ -256,6 +256,22 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
     <p class="x hint" data-in="0" style="--d:2.8s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>{{t_swipe}}</p>
   </section>
 
+  <section class="s" data-c="pink" data-bg="side" data-id="cost" data-dur="4200,8500" aria-label="{{t_a_cost}}">
+    <div class="stack">
+      <div class="x" data-in="0" data-out="1">
+        <p class="lbl">{{t_cost_lbl}}</p>
+        <p class="big fit">{{cost_total}}</p>
+        <p class="p mut" style="margin-top:2cqw">{{cost_line}}</p>
+      </div>
+      <div class="x" data-in="1">
+        <p class="big fit">{{cost_day}}</p>
+        <p class="lbl">{{t_cost_day}}</p>
+        <p class="p" style="margin-top:3cqw">{{cost_vs}}</p>
+        <p class="p mut" style="margin-top:2cqw">{{cost_src}}</p>
+      </div>
+    </div>
+  </section>
+
   <section class="s" data-c="coral" data-bg="side" data-id="first" data-dur="2800,8200" aria-label="{{t_a_first}}">
     <div class="stack">
       <div class="x" data-in="0" data-out="1"><p class="lbl">{{t_first_lbl}}</p><p class="t1 huge" style="margin-top:3cqw">{{first_date}}</p></div>

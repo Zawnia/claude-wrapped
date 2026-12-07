@@ -147,6 +147,8 @@
   "cache_creation_input_tokens": 243160000
  },
  "tokens_total": 4812950000,
+ "api_cost_usd": 3061.42,
+ "api_cost_unpriced": 0,
  "models": [
   {
    "name": "Sonnet 5.5",
