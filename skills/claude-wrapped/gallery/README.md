@@ -14,3 +14,5 @@ Browse them all in the [showroom](https://zawnia.github.io/claude-wrapped/galler
 |---|---|---|---|
 | A breakdown with a total | [Your year at API prices, model by model](receipt-api-bill.html) | receipt | question then answer |
 | A comparison | [Sundays against Mondays](versus-sundays.html) | vs | versus |
+| One word or name | [Your word of the year](splitflap-top-word.html) | flap | reveal |
+| A surprise number | [How many tool calls failed](scratch-tool-errors.html) | scratch | reveal |

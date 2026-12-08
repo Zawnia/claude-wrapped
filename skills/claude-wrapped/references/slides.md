@@ -95,6 +95,8 @@ Name your fact's shape, then take the component and the composition on its row.
 | A name: project, file | generated cover | full-screen word or number | |
 | A breakdown with a total | receipt | question then answer | [receipt-api-bill](../gallery/receipt-api-bill.html) |
 | A comparison: A against B | versus | versus | [versus-sundays](../gallery/versus-sundays.html) |
+| One word or name | split-flap board | reveal | [splitflap-top-word](../gallery/splitflap-top-word.html) |
+| A surprise number | scratch card | reveal | [scratch-tool-errors](../gallery/scratch-tool-errors.html) |
 
 ## Components
 
@@ -175,6 +177,31 @@ Two numbers face to face: the screen splits in two, the bars race up and the num
 - The bars are scaled to the bigger number. Keep labels short: one or two words.
 - The labels and numbers are real text.
 - With reduced motion, the bars and numbers show at their final values.
+
+### Split-flap board
+
+One word or a short name. Its letters spin like an airport departures board, then land one after the other.
+
+```html
+<p class="flap">page</p>
+```
+
+- The text is the word, 12 characters at most. It shows in capitals; screen readers read the word as written.
+- The letters spin when the step of the `.x` around it starts.
+- With reduced motion, the word shows at once.
+
+### Scratch card
+
+A surprise number under a foil. A finger or the mouse scratches the foil off. A tap, Enter, or clearing half of the foil reveals the whole card.
+
+```html
+<button class="scratch" type="button" aria-label="Scratch to reveal the number"><b>1,390</b><small>failed tool calls</small></button>
+```
+
+- `<b>`: the number, already formatted. `<small>`: what it counts.
+- `aria-label`: the instruction, in the page's language. Once revealed, the card is read by its own text.
+- Give its step `0` in `data-dur`, so the slide waits while the user scratches.
+- With reduced motion, the foil vanishes at once when the card is revealed.
 
 ## Compositions
 

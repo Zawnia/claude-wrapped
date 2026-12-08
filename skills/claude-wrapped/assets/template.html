@@ -256,7 +256,22 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
 .vh:last-child{--k:var(--c2)}
 .vc{position:absolute;left:50%;top:44%;translate:-50% -50%;width:13cqw;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#1a1a1a;font:italic 900 expanded clamp(15px,4.6cqw,22px)/1 var(--f);font-style:normal;box-shadow:0 0 0 1.4cqw var(--bg),0 0 30px -4px var(--a);scale:0;transition:scale .5s cubic-bezier(.3,1.6,.5,1)}
 :is(.in.vs,.in .vs) .vc{scale:1;transition-delay:calc(var(--d,0s) + .3s)}
-@media (prefers-reduced-motion:reduce){.ring,.x3,.pack,.caret,.ghost,.fs,.cloud span,.hint svg,.pill::after,.s.on .tiles,.pop{animation:none}.x,.s,.w>span,.rank li,.tiles i,.hist i,.lb,.vhs,.g4>div,.cloud span,.tilt,.draw *,.rp,.rp li,.rt,.vb,.vc{transition-duration:.01s!important;transition-delay:0s!important}.in3{transition-duration:.2s}.bst{display:none}}
+/* split-flap: one tile per letter; letters spin through the alphabet, then land with a flip */
+.flap{display:flex;justify-content:center;gap:calc(var(--cs,18cqw) * .1);margin:5cqw 0;font:900 expanded calc(var(--cs,18cqw) * .78)/1 var(--f)}
+.flap span{position:relative;display:grid;place-items:center;width:calc(var(--cs) * .9);height:calc(var(--cs) * 1.3);border-radius:calc(var(--cs) * .12);background:linear-gradient(#2b2a31 50%,#222127 50%);color:var(--a);box-shadow:0 8px 18px -8px #000,inset 0 1px #ffffff14}
+.flap span::after{content:"";position:absolute;inset:50% 0 auto;height:2px;margin-top:-1px;background:#0009}
+.flap .gap{background:none;box-shadow:none}
+.flap .gap::after{display:none}
+.flap .land{animation:flp .24s cubic-bezier(.3,.7,.4,1.3)}
+@keyframes flp{from{transform:perspective(40em) rotateX(-90deg)}}
+/* scratch card: a foil over the number; a finger or the mouse scratches it off, a tap reveals it all */
+.scratch{position:relative;display:grid;align-content:center;justify-items:center;gap:2cqw;width:min(78cqw,330px);aspect-ratio:1.6;margin:4cqw auto;padding:0;border:0;border-radius:4cqw;overflow:hidden;background:#ffffff0f;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--a) 55%,#0000),0 14px 40px -14px var(--c1);color:var(--ink);font:inherit;cursor:grab}
+.scratch:focus-visible{outline:3px solid var(--a);outline-offset:4px}
+.scratch b{font:900 expanded clamp(44px,15cqw,80px)/1 var(--f);color:var(--a);letter-spacing:-.03em}
+.scratch small{font:700 clamp(14px,4.2cqw,20px)/1.2 var(--f);color:var(--mut)}
+.scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .4s}
+.scratch.done canvas{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.ring,.x3,.pack,.caret,.ghost,.fs,.cloud span,.hint svg,.pill::after,.s.on .tiles,.pop{animation:none}.x,.s,.w>span,.rank li,.tiles i,.hist i,.lb,.vhs,.g4>div,.cloud span,.tilt,.draw *,.rp,.rp li,.rt,.vb,.vc{transition-duration:.01s!important;transition-delay:0s!important}.in3{transition-duration:.2s}.bst{display:none}.scratch canvas{transition:none}}
 </style>
 </head>
 <body data-c="violet">
@@ -567,6 +582,45 @@ $$('.vs[data-items]').forEach(e => {
     return `<div class="vh" style="--v:${f.toFixed(3)};--t:${ms}ms"><b${Number.isInteger(v) ? ` data-count="${v}" data-ms="${ms}"` : ''}>${fmt(v)}</b><i class="vb"></i><span class="vl">${esc(n)}</span></div>`; };
   e.insertAdjacentHTML('beforeend', `${half(it[0])}<i class="vc" aria-hidden="true">vs</i>${half(it[1])}`);
 });
+// split-flap: the word becomes one tile per letter, in capitals; screen readers get the word as written
+$$('.flap').forEach(e => {
+  const w = e.textContent.trim();
+  if (!w) return;
+  e._ch = [...w.toLocaleUpperCase(W.locale)];
+  e.setAttribute('role', 'img');
+  e.setAttribute('aria-label', w);
+  e.style.setProperty('--cs', `min(18cqw, ${(84 / e._ch.length).toFixed(2)}cqw)`);
+  e.innerHTML = e._ch.map(c => `<span${c.trim() ? '' : ' class="gap"'} aria-hidden="true">${esc(c)}</span>`).join('');
+});
+// scratch card: a canvas foil on top; dragging erases it, half erased reveals the card
+$$('.scratch').forEach(e => {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d', {willReadFrequently: true});
+  cv.setAttribute('aria-hidden', 'true');
+  e.append(cv);
+  e._label = e.getAttribute('aria-label') || '';
+  let down = null, moves = 0;
+  const dig = ev => {
+    const r = cv.getBoundingClientRect(), d = cv.width / (r.width || 1);
+    g.globalCompositeOperation = 'destination-out';
+    g.beginPath(); g.arc((ev.clientX - r.left) * d, (ev.clientY - r.top) * d, 22 * d, 0, 7); g.fill();
+  };
+  const cleared = () => { const a = g.getImageData(0, 0, cv.width, cv.height).data; let n = 0, m = 0; for (let k = 3; k < a.length; k += 64) { m++; if (!a[k]) n++; } return n / (m || 1); };
+  e.addEventListener('pointerdown', ev => { if (e.classList.contains('done')) return; down = {x: ev.clientX, y: ev.clientY}; e._moved = 0; e.setPointerCapture(ev.pointerId); dig(ev); });
+  e.addEventListener('pointermove', ev => {
+    if (!down || e.classList.contains('done')) return;
+    e._moved = Math.max(e._moved, Math.hypot(ev.clientX - down.x, ev.clientY - down.y));
+    dig(ev);
+    if (++moves % 10 === 0 && cleared() >= .5) reveal(e);
+  });
+  const up = () => { down = null; };
+  e.addEventListener('pointerup', up);
+  e.addEventListener('pointercancel', up);
+});
+function reveal(e) {
+  if (e.classList.contains('done')) return;
+  e.classList.add('done');
+  e.setAttribute('aria-label', [...e.childNodes].map(n => n.textContent.trim()).filter(Boolean).join(' '));
+}
 
 const hmax = Math.max(1, ...HOURS), hist = $('#hist'), hcap = $('#hcap');
 set('#hist', HOURS.map((v, h) => `<i class="${v === hmax ? 'pk' : ''}" style="--i:${h};--h:${(v / hmax * 100).toFixed(1)}%"></i>`).join(''));
@@ -658,6 +712,41 @@ function type(e) {
   e.textContent = '';
   e._t = setInterval(() => { e.textContent = s.slice(0, ++k); if (k >= s.length) clearInterval(e._t); }, 30);
 }
+// each tile spins through A–Z, then lands on its letter: tile k lands at 400 + k × 120 ms
+function flap(e) {
+  if (!e._ch) return;
+  const t0 = performance.now();
+  $$('span', e).forEach((c, k) => {
+    const to = e._ch[k];
+    clearInterval(c._t);
+    c.classList.remove('land');
+    if (RM || !to.trim()) { c.textContent = to; return; }
+    c._t = setInterval(() => {
+      if (performance.now() - t0 < 400 + k * 120) { c.textContent = String.fromCharCode(65 + Math.floor(rnd() * 26)); return; }
+      clearInterval(c._t); c.textContent = to; c.classList.add('land');
+    }, 50);
+  });
+}
+// a theme colour as it will be once the slide's colour change ends: the body fades --a, --c1… for 1.4 s
+const theme = v => {
+  const now = getComputedStyle(document.body).getPropertyValue(v), t = document.body.getAnimations().find(a => a.transitionProperty === v);
+  return (t ? t.effect.getKeyframes().at(-1)[v] : now).trim();
+};
+// a fresh foil on each entry, in the slide's colours, at the card's size in device pixels
+function scratch(e) {
+  const cv = $('canvas', e);
+  if (!cv) return;
+  e.classList.remove('done');
+  e.setAttribute('aria-label', e._label);
+  const d = devicePixelRatio || 1, g = cv.getContext('2d');
+  cv.width = Math.round(e.offsetWidth * d); cv.height = Math.round(e.offsetHeight * d);
+  const gr = g.createLinearGradient(0, 0, cv.width, cv.height);
+  gr.addColorStop(0, theme('--c1') || '#888'); gr.addColorStop(1, theme('--c2') || '#555');
+  g.globalCompositeOperation = 'source-over';
+  g.fillStyle = gr; g.fillRect(0, 0, cv.width, cv.height);
+  g.strokeStyle = '#ffffff30'; g.lineWidth = 2 * d;
+  for (let x = -cv.height; x < cv.width; x += 14 * d) { g.beginPath(); g.moveTo(x, cv.height); g.lineTo(x + cv.height, 0); g.stroke(); }
+}
 
 const S = $$('.s'), bg = $('#bg'), prog = $('#prog'), nextBtn = $('#next'), back = $('#back'), pauseBtn = $('#pause'), pos = $('#pos');
 const durs = s => (s.dataset.dur || '5000').split(',').map(Number);
@@ -674,6 +763,8 @@ function apply() {
       own('[data-count]', e).forEach(count);
       own('[data-type]', e).forEach(type);
       own('.shelf', e).forEach(sh => { sh.scrollLeft = 0; if (!RM) setTimeout(() => sh.scrollTo({left: sh.scrollWidth * .22, behavior: 'smooth'}), 1100); });
+      own('.flap', e).forEach(flap);
+      own('.scratch', e).forEach(scratch);
     } else if (!on) e.classList.remove('in');
     e.classList.toggle('out', st >= b);
   }
@@ -764,10 +855,12 @@ for (const shelf of $$('.shelf')) {
   shelf.addEventListener('pointerup', endDrag);
   shelf.addEventListener('pointercancel', endDrag);
 }
-// any card flips, any pack opens the next step, a [data-shelf] button scrolls the shelf of its own slide
+// any card flips, any pack opens the next step, a [data-shelf] button scrolls the shelf of its own slide,
+// a scratch card reveals on a tap (moved under 8 px) or a keyboard click (detail 0)
 stage.addEventListener('click', e => {
-  const b = e.target.closest('[data-shelf]'), c = e.target.closest('.card');
+  const b = e.target.closest('[data-shelf]'), c = e.target.closest('.card'), sc = e.target.closest('.scratch');
   if (b) { const sh = b.closest('.s')?.querySelector('.shelf'); sh?.scrollBy({left: b.dataset.shelf * sh.clientWidth * .6, behavior: 'smooth'}); }
+  else if (sc) { if (e.detail === 0 || (sc._moved ?? 0) < 8) reveal(sc); }
   else if (c) c.classList.toggle('flip');
   else if (e.target.closest('.pack')) next();
 });
