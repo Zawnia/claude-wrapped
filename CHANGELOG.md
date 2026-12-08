@@ -17,8 +17,18 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Content-Security-Policy:** the page can't load or send anything in the background, except the web font ([#12](https://github.com/Zawnia/claude-wrapped/issues/12)).
 - `facts.json` gains `by_day` (prompts per day of the year), `week_hours` (prompts per weekday and hour), `api_cost_by_model` and each project's `last` day, for the coming slide kit ([#12](https://github.com/Zawnia/claude-wrapped/issues/12)).
 
+- **Slide kit** for custom slides ([#12](https://github.com/Zawnia/claude-wrapped/issues/12)).
+  - 12 components, each fed by HTML attributes: receipt, versus, split-flap board, scratch card, year grid, week heatmap, clock, metro line, gauge, 100 dots, badge and marquee.
+  - 5 motions, as classes next to `.x`: `burst`, `draw`, `slam`, `deal` and `zoom`. `.dk` and `.pw` are now `.deal` and `.zoom`.
+  - 6 compositions, each with its skeleton in `references/slides.md`: question then answer, countdown, versus, reveal, collection, and full-screen word or number.
+  - A gallery of example slides in `skills/claude-wrapped/gallery/`, one file each, indexed by fact shape.
+  - A showroom that plays every gallery example: [zawnia.github.io/claude-wrapped/gallery](https://zawnia.github.io/claude-wrapped/gallery/).
+  - `{{by_day_json}}` and `{{week_hours_json}}` slots, for the year grid and the heatmap.
+  - The check knows what each component's `data-items` must hold, and names the expected shape when it is wrong.
+
 ### Changed
 
+- Claude picks a slide for each fact by its shape: a classic fact keeps its universal slide, a unique fact gets a component, a composition and a gallery example ([#12](https://github.com/Zawnia/claude-wrapped/issues/12)).
 - The command shelf, the word cloud, the model cards and the pack work in any slide, custom ones included. They read their data from a `data-items` attribute instead of fixed ids ([#12](https://github.com/Zawnia/claude-wrapped/issues/12)).
 
 ## [1.1.0] - 2026-12-04

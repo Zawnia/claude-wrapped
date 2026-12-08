@@ -330,6 +330,12 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(sorted(kit - field("components")), [], "components with no gallery example")
         self.assertEqual(sorted(compositions - field("composition")), [], "compositions with no gallery example")
 
+    def test_skill_description_stays_short(self):
+        skill = read(os.path.join(ROOT, "skills", "claude-wrapped", "SKILL.md"))
+        desc = re.search(r"^description: (.*)$", skill, re.M).group(1)
+        self.assertLessEqual(len(desc), 874, "the description is what Claude reads to pick the skill: keep it short")
+        self.assertTrue("gallery/" in skill, "SKILL.md points the agent to the gallery")
+
     def test_kit_vars_do_not_shadow_the_theme(self):
         # an inline --f on an element would replace the page font for everything inside it
         tpl = read(os.path.join(ROOT, "skills", "claude-wrapped", "assets", "template.html"))

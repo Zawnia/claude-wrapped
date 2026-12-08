@@ -25,6 +25,8 @@
 
 Everyone gets the classics: how many minutes, your peak hour, your top projects, your favourite models. Then Claude digs for the details only you have and writes a few slides just for you. That could be the word you typed 41 times, the file you never let go of, or the prompt you sent at 02:47.
 
+Browse every component in the [slide gallery](https://zawnia.github.io/claude-wrapped/gallery/).
+
 <p align="center">
   <img src="docs/yours.webp" alt="Three custom slides: the latest prompt of the year, the user's magic words and the file they never let go" width="100%"><br>
   <sub>Three slides Claude wrote for the demo user from their own history.</sub>
@@ -111,6 +113,7 @@ skills/claude-wrapped/
 ├── assets/template.html  the story engine, the design and the 23 universal slides
 ├── assets/i18n/          every text of the page, one JSON file per language
 ├── assets/prices.json    API prices per model, copied from pydantic/genai-prices
+├── gallery/              example custom slides, one file each, by fact shape
 └── references/           how to write a custom slide, where to find gems
 examples/                 the demo personas, one per language: facts, story overrides, custom slides
 docs/                     the live demos
@@ -152,7 +155,7 @@ python3 skills/claude-wrapped/scripts/build.py --check custom.html     # check c
 Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md); what changed in each release is in [CHANGELOG.md](CHANGELOG.md).
 
 The roadmap lives in the [issues](https://github.com/Zawnia/claude-wrapped/issues). Ideas, roughly in order:
-- a slide kit: more components, motions and layouts for custom slides, and a gallery of examples anyone can add to ([#12](https://github.com/Zawnia/claude-wrapped/issues/12));
+- more gallery examples: one file each, anyone can add one;
 - more gem detectors in `analyze.py`;
 - more languages: one JSON file in [`assets/i18n/`](skills/claude-wrapped/assets/i18n);
 - one day, comparisons with other users ("more tokens than 87% of developers"), if we find honest data for it. Until then, the cost slide compares you with the average Anthropic publishes.

@@ -106,7 +106,11 @@ Name your fact's shape, then take the component and the composition on its row.
 | A threshold crossed: 400 commits, 100 merged PRs | badge | question then answer | [badge-commits](../gallery/badge-commits.html) |
 | A word repeated N times | marquee | full-screen word or number | [marquee-continue](../gallery/marquee-continue.html) |
 | A top 3: days, files, projects | big number per step | countdown | [countdown-big-days](../gallery/countdown-big-days.html) |
-| A set to collect: agents, models, tools | cards | collection | [collection-agents](../gallery/collection-agents.html) |
+| A set to collect: agents, models, tools | cards, a pack to open first | collection | [collection-agents](../gallery/collection-agents.html) |
+| Names with counts: commands, tools, files | video-store shelf | question then answer | |
+| Words with weights: languages, words | word cloud | full-screen word or number | |
+| Many things: projects, files | mosaic tiles behind the title | full-screen word or number | |
+| A label: a status, a title | floating sparks behind it | question then answer | |
 
 ## Components
 
@@ -160,6 +164,88 @@ Four numbers:
 ### Generated cover
 
 A cover for a name (project, file): `<div class="x cvbig" data-in="0" data-cover="styles.css"></div>`. The pattern and colours come from a hash of the name.
+
+### Video-store shelf
+
+Names with counts as VHS tapes on two rows, tallest for the biggest count (on a log scale). People scroll it with a swipe, a mouse drag, or the left and right arrows once it has focus.
+
+```html
+<div class="stack">
+  <div class="x" data-in="0" data-out="1"><h2 class="t1 xl">Welcome to your video store.</h2></div>
+  <div class="x" data-in="1">
+    <div class="shelf" tabindex="0" aria-label="Your most-run commands: git 2,104 times, npm 1,190, python 860." data-items='[["git", 2104], ["npm", 1190], ["python", 860]]'></div>
+    <p class="p">Between two <b>npm</b> runs, you mostly talked to git.</p>
+  </div>
+</div>
+```
+
+- `data-items`: `[[name, count], …]`, biggest first; 8 to 20 tapes read best.
+- One shelf per slide. It is wider than the text column: put it in a `.stack` or another full-width parent, inside or on a `.x[data-in]`.
+- Buttons with `data-shelf="-1"` and `data-shelf="1"` scroll the shelf of their own slide.
+- `aria-label`: the top names with their counts.
+
+### Word cloud
+
+Up to 21 words around the slide's title, bigger and brighter for the heavier ones; the five heaviest take the theme colour.
+
+```html
+<div class="x cloud" data-in="0" aria-hidden="true" data-items='[["Python", 812], ["TypeScript", 640], ["SQL", 210]]'></div>
+<h2 class="x t1 xl" data-in="0">You speak 11 languages.</h2>
+```
+
+- `data-items`: `[[word, weight], …]`, heaviest first.
+- It fills the whole slide behind the text and is hidden from screen readers: the title says what it shows.
+
+### Floating sparks
+
+Eight sparks in the palette drift behind the slide. They fade to a third at step 1, so the answer stands out.
+
+```html
+<div class="x flo" data-in="0" aria-hidden="true"></div>
+```
+
+### Mosaic tiles
+
+120 tiles in the palette fade in, slanted, behind a title; `.over` puts a dark halo behind the title so it stays readable.
+
+```html
+<div class="tiles" aria-hidden="true"></div>
+<h2 class="x t1 xl over" data-in="0">27 projects, one year.</h2>
+```
+
+### Card
+
+A collectible card that flips on a tap: a front with a portrait, a name and two or four stats, and a back with one line.
+
+```html
+<button class="card tilt" type="button" data-nonav aria-label="Plan card, subagent number 3: 26 runs. Tap to flip it." style="--g1:var(--a);--g2:var(--c3)"><span class="in3">
+  <span class="face"><span class="vert">Subagents 2026</span><span class="cbody">
+    <span class="por">PL</span><span class="cn fit">Plan</span>
+    <span class="cs"><span>Runs<b>26</b></span><span>Share<b>12%</b></span><span>All subagents<b>210 runs</b></span><span>Rank<b>3 of 3</b></span></span>
+  </span></span>
+  <span class="face back"><span class="no">No. 3</span><span class="bt">Your architect: 26 times you asked for a plan first.</span></span>
+</span></button>
+```
+
+- `--g1` colours the name and the portrait, `--g2` the portrait's other half: use theme colours.
+- `.por`: two or three characters. `.cs`: two or four stats, each a label then a `<b>` value.
+- `aria-label`: the name, its rank and its main number, then « Tap to flip it ».
+- `tilt` makes it lean towards the pointer.
+
+### Pack
+
+A booster pack to open: a tap goes to the next step, where the cards are dealt.
+
+```html
+<div class="x" data-in="0" data-out="1">
+  <button class="pack tilt" type="button" aria-label="Open the pack of 3 subagent cards"><b class="fit">Subagents</b><i>Claude 2026</i><small>3 cards<br>Explore to Plan</small><span class="sh"></span></button>
+  <p class="hint">Tap the pack to open it.</p>
+</div>
+```
+
+- Give its step `0` in `data-dur`, so the slide waits for the tap.
+
+A `.card`, a `.pack` and a `.scratch` must be `<button>`s: that is what makes them work with a keyboard and a screen reader.
 
 ### Receipt
 
@@ -356,27 +442,18 @@ A composition is how a slide unfolds over its steps. The table above gives one f
 </div>
 ```
 
-**Collection.** One card per step, dealt in with `deal`; a tap flips the card to its back. Steps that wait for a tap get `0` in `data-dur`. Example: [collection-agents](../gallery/collection-agents.html).
+**Collection.** One card per step, dealt in with `deal`; a tap flips the card to its back. A `.pack` can open the set. Steps that wait for a tap get `0` in `data-dur`. Example: [collection-agents](../gallery/collection-agents.html).
 
 ```html
 <div class="stack">
   <div class="x deal" data-in="0" data-out="1">
     <p class="lbl">Subagent No. 3</p>
-    <button class="card tilt" type="button" data-nonav aria-label="Plan card, subagent number 3: 26 runs. Tap to flip it." style="--g1:var(--a);--g2:var(--c3)"><span class="in3">
-      <span class="face"><span class="vert">Subagents 2026</span><span class="cbody">
-        <span class="por">PL</span><span class="cn fit">Plan</span>
-        <span class="cs"><span>Runs<b>26</b></span><span>Share<b>12%</b></span><span>All subagents<b>210 runs</b></span><span>Rank<b>3 of 3</b></span></span>
-      </span></span>
-      <span class="face back"><span class="no">No. 3</span><span class="bt">Your architect: 26 times you asked for a plan first.</span></span>
-    </span></button>
+    <button class="card tilt" type="button" data-nonav aria-label="…">…front and back: see Card above…</button>
     <p class="hint">Tap the card to flip it, then the right side for the next one.</p>
   </div>
   <div class="x deal" data-in="1">…the next card…</div>
 </div>
 ```
-
-- `--g1` colours the name and the portrait, `--g2` the portrait's other half: use theme colours.
-- `.cs` holds two or four stats, each a label then a `<b>` value.
 
 **Full-screen word or number.** One step, no question: a label, then the word, the number or a component that fills the screen, then one line. Examples: [clock-latest-night](../gallery/clock-latest-night.html), [marquee-continue](../gallery/marquee-continue.html), [yeargrid-streak](../gallery/yeargrid-streak.html).
 
@@ -419,4 +496,6 @@ window.goTo = async (n, step = 0, wait = 1800) => {
    - no text is cut off or overflows;
    - neighbouring slides have different colours;
    - the console shows no errors.
-6. Then do one pass at desktop size, stop the server and delete anything you created to serve it.
+6. Do one pass at desktop size.
+7. Do one pass with reduced motion on (in DevTools: Rendering, then « Emulate CSS prefers-reduced-motion »; in Playwright: `page.emulateMedia({reducedMotion: 'reduce'})`). Reload, then check every custom slide: each component shows its final state at once, and nothing moves.
+8. Stop the server and delete anything you created to serve it.

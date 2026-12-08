@@ -30,6 +30,7 @@ To rebuild the demos after touching the template or the copy:
 B=skills/claude-wrapped/scripts/build.py
 python $B examples/fr/facts.json --lang fr --story examples/fr/story.json --custom examples/fr/custom.html --out docs/index.html
 python $B examples/en/facts.json --lang en --story examples/en/story.json --custom examples/en/custom.html --out docs/en/index.html
+python $B examples/en/facts.json --lang en --gallery skills/claude-wrapped/gallery --out docs/gallery/index.html
 ```
 
 Custom slides must pass the check before a PR. The build runs it too, and stops on any problem:
@@ -59,6 +60,17 @@ python $B --check examples/en/custom.html
 3. Add the id to the list in `SKILL.md`.
 4. Add an assertion to the tests and rebuild the demo.
 5. Check it at 375×812 and on desktop, with reduced motion on and off.
+
+## Adding a gallery example
+
+A gallery example is one custom slide that shows a component or a composition at work. Anyone can add one in a single pull request.
+
+1. Name the file `<component>-<what it shows>.html` in `skills/claude-wrapped/gallery/`, and start it with the header comment the other files use: `shape`, `components`, `composition`, `facts` and `author`.
+2. Put exactly one `<section>` in it, in English, about the demo persona in `examples/en/facts.json`. Recount every number from that file with a script.
+3. Add its row to the table in `gallery/README.md`, under its fact shape.
+4. Run `python $B --check skills/claude-wrapped/gallery/<file>.html`.
+5. Rebuild the showroom: `python $B examples/en/facts.json --lang en --gallery skills/claude-wrapped/gallery --out docs/gallery/index.html`. Its neighbours in file-name order must use a different `data-c`.
+6. Open the showroom at 375×812 and at desktop size, then once more with reduced motion on.
 
 ## Copy and design
 
