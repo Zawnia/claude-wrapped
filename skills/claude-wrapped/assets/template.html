@@ -711,14 +711,17 @@ stage.addEventListener('click', e => {
 nextBtn.addEventListener('click', next);
 back.addEventListener('click', prev);
 pauseBtn.addEventListener('click', () => setPause(!paused));
-$('#again').addEventListener('click', () => go(0));
-const SUMMARY = W.summary.join('\n');
-const copyBtn = $('#copy'), copyLabel = copyBtn.textContent;
-copyBtn.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(SUMMARY); copyBtn.textContent = tr('copied'); }
-  catch { copyBtn.textContent = tr('copy_blocked'); }
-  setTimeout(() => { copyBtn.textContent = copyLabel; }, 2400);
-});
+// the showroom has no summary slide, so these two buttons may be missing
+$('#again')?.addEventListener('click', () => go(0));
+const SUMMARY = W.summary.join('\n'), copyBtn = $('#copy');
+if (copyBtn) {
+  const copyLabel = copyBtn.textContent;
+  copyBtn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(SUMMARY); copyBtn.textContent = tr('copied'); }
+    catch { copyBtn.textContent = tr('copy_blocked'); }
+    setTimeout(() => { copyBtn.textContent = copyLabel; }, 2400);
+  });
+}
 
 const roFit = new ResizeObserver(fitAll);
 roFit.observe(stage);

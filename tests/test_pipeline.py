@@ -4,6 +4,7 @@ import json, os, re, subprocess, sys, tempfile, unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "skills", "claude-wrapped", "scripts")
 EXAMPLES = os.path.join(ROOT, "examples")
+EN_FACTS = os.path.join(EXAMPLES, "en", "facts.json")
 CSP = ("""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; """
        """style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; """
        """base-uri 'none'; form-action 'none'">""")
@@ -12,6 +13,11 @@ CSP = ("""<meta http-equiv="Content-Security-Policy" content="default-src 'none'
 def read(path):
     with open(path, encoding="utf-8") as fh:
         return fh.read()
+
+
+def write(path, text):
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
 
 
 def run(script, *args):
@@ -225,6 +231,54 @@ class Pipeline(unittest.TestCase):
                     self.assertTrue(r.stdout.strip().endswith(": ok"), r.stdout)
                 else:
                     self.assertIn(said, r.stderr)
+
+    def test_gallery_build(self):
+        one = self.GOOD.format(extra="")
+        with tempfile.TemporaryDirectory() as tmp:
+            g, page = os.path.join(tmp, "g"), os.path.join(tmp, "show.html")
+            os.makedirs(g)
+            build = lambda *more: run("build.py", EN_FACTS, "--lang", "en", "--gallery", g, "--out", page, *more)
+            write(os.path.join(g, "b.html"), one.replace("Your magic words", "Second"))
+            write(os.path.join(g, "a.html"), "<!--\nshape: a word\n-->\n" + one.replace("Your magic words", "First"))
+            r = build()
+            self.assertEqual(r.returncode, 0, r.stderr)
+            html = read(page)
+            self.assertEqual(len(re.findall(r'<section class="s"', html)), 2)
+            self.assertLess(html.index('aria-label="First"'), html.index('aria-label="Second"'))
+            self.assertIsNone(re.search(r"<section[^>]*\bdata-id=", html), "a universal slide is left")
+            self.assertIn(CSP, html.splitlines()[4])
+            self.assertEqual(build("--custom", os.path.join(g, "a.html")).returncode, 1)
+            write(os.path.join(g, "c.html"), one + one)
+            r = build()
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("c.html", r.stderr)
+            self.assertIn("exactly one", r.stderr)
+            write(os.path.join(g, "c.html"), one.replace(' data-dur="2600"', ""))
+            r = build()
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("Your magic words", r.stderr)
+            for f in os.listdir(g):
+                os.remove(os.path.join(g, f))
+            r = build()
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("no .html file", r.stderr)
+
+    def test_day_and_week_slots(self):
+        f = json.loads(read(EN_FACTS))
+        custom = self.GOOD.format(extra='<div class="x" data-items="{{by_day_json}}"></div><div class="x" data-items="{{week_hours_json}}"></div>')
+        with tempfile.TemporaryDirectory() as tmp:
+            c, page, facts = os.path.join(tmp, "custom.html"), os.path.join(tmp, "page.html"), os.path.join(tmp, "facts.json")
+            write(c, custom)
+            r = run("build.py", EN_FACTS, "--lang", "en", "--custom", c, "--out", page)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            html = read(page)
+            self.assertTrue('data-items="[0, 0, 0, 0, 12,' in html, "by_day")
+            self.assertTrue('data-items="[[3, 1, 1, 0,' in html, "week_hours")
+            f.pop("by_day"), f.pop("week_hours")
+            write(facts, json.dumps(f))
+            r = run("build.py", facts, "--lang", "en", "--custom", c, "--out", page)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(read(page).count('data-items="[]"'), 2)
 
     def test_check_needs_a_file(self):
         r = run("build.py", "--check")

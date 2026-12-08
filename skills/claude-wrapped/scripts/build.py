@@ -3,6 +3,7 @@
 usage: python build.py facts.json --out wrapped.html [--lang fr|en] [--story story.json] [--custom custom.html]
        python build.py facts.json --list [--lang fr|en] [--story story.json]   # print every text slot and its value
        python build.py --check custom.html [more.html …]   # lint custom slides (a build with --custom does it too)
+       python build.py facts.json --lang en --gallery GALLERY_DIR --out page.html   # the showroom: every example, no universal slide
 """
 import html, json, os, re, sys
 from collections import Counter
@@ -439,6 +440,7 @@ W = {"year": Y, "locale": L["locale"], "t": L["js"], "hl": [hr(x) for x in range
 T["data"] = json.dumps(W, ensure_ascii=False).replace("</", "<\\/")
 items = lambda x: esc(json.dumps(x, ensure_ascii=False))  # a data-items attribute
 T["cmds_json"], T["langs_json"] = items(cmds), items(langs[:21])
+T["by_day_json"], T["week_hours_json"] = items(F.get("by_day", [])), items(F.get("week_hours", []))
 
 if "--list" in args:
     for k, v in T.items():
@@ -447,10 +449,28 @@ if "--list" in args:
     print("drop:", ", ".join(sorted(drop)) or "-")
     sys.exit()
 
+gallery = opt("--gallery")
+if gallery and opt("--custom"):
+    sys.exit("use --gallery or --custom, not both")
+if gallery:  # the showroom: every example in file order, no universal slide, so data-after finds no target
+    files = sorted(f for f in os.listdir(gallery) if f.endswith(".html"))
+    if not files:
+        sys.exit(f"{gallery}: no .html file")
+    texts, errs = [open(os.path.join(gallery, f), encoding="utf-8").read() for f in files], []
+    for f, text in zip(files, texts):
+        errs += [f"{f}: {m}" for m in check(text, KNOWN, TAKEN)[0]]
+        if len(slides(text)) != 1:
+            errs.append(f"{f}: holds {len(slides(text))} sections, a gallery file holds exactly one")
+    if errs:
+        sys.exit("gallery files to fix:\n" + "\n".join("  " + m for m in errs))
+    drop = set(KNOWN)
+
 tpl = TPL
 for sid in drop:
     tpl = re.sub(r'<section\b[^>]*\bdata-id="%s"[^>]*>.*?</section>\s*' % re.escape(sid), "", tpl, flags=re.S)
-if opt("--custom"):
+if gallery:
+    tpl = tpl.replace("<!--CUSTOM-->", "\n".join(texts))
+elif opt("--custom"):
     custom = open(opt("--custom"), encoding="utf-8").read()
     errs, warns = check(custom, KNOWN, TAKEN)
     if errs:
