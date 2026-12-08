@@ -18,3 +18,5 @@ Browse them all in the [showroom](https://zawnia.github.io/claude-wrapped/galler
 | A surprise number | [How many tool calls failed](scratch-tool-errors.html) | scratch | reveal |
 | Days: a streak, a break, a special day | [Your year, day by day](yeargrid-streak.html) | yeargrid | full-screen |
 | A rhythm | [Your week, hour by hour](heatmap-week.html) | heat | question then answer |
+| A moment | [Your latest night](clock-latest-night.html) | clock | full-screen |
+| A journey | [Your year as a metro line](metro-projects.html) | metro | question then answer |

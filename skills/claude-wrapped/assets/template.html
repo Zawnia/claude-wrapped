@@ -295,7 +295,36 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
 .heat i.pk{position:relative;background:var(--a);box-shadow:0 0 10px var(--a)}
 .heat i.pk::after{content:"";position:absolute;inset:-3px;border:2px solid var(--a);border-radius:50%;animation:pk 1.6s ease-out infinite}
 @keyframes pk{from{scale:.6;opacity:1}to{scale:2.4;opacity:0}}
-@media (prefers-reduced-motion:reduce){.ring,.x3,.pack,.caret,.ghost,.fs,.cloud span,.hint svg,.pill::after,.s.on .tiles,.pop,.heat i.pk::after{animation:none}.x,.s,.w>span,.rank li,.tiles i,.hist i,.lb,.vhs,.g4>div,.cloud span,.tilt,.draw *,.rp,.rp li,.rt,.vb,.vc,.yg i,.tag,.heat i{transition-duration:.01s!important;transition-delay:0s!important}.in3{transition-duration:.2s}.bst{display:none}.scratch canvas{transition:none}}
+/* clock: the hands spin a full turn or two, then settle on the time; ticks and hands are full-face boxes, rotated */
+.clock{display:grid;justify-items:center;gap:5cqw;margin:4cqw 0}
+.clock>b{font:900 expanded clamp(40px,13cqw,72px)/1 var(--f);color:var(--a);letter-spacing:-.03em}
+.cf{position:relative;width:min(62cqw,280px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffffff0f,#0000 70%);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--a) 70%,#0000),0 0 60px -14px var(--a)}
+.cf::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--a);box-shadow:0 0 0 3px var(--bg)}
+.cf i{position:absolute;inset:0}
+.cf .tk{rotate:calc(var(--t) * 30deg)}
+.cf .tk::before{content:"";position:absolute;left:50%;top:5%;width:3px;height:6%;margin-left:-1.5px;border-radius:2px;background:var(--mut)}
+.cf .tk:nth-child(3n+1)::before{width:5px;height:10%;margin-left:-2.5px;background:var(--ink)}
+.cf .hh,.cf .mh{rotate:0deg;transition:rotate 2.4s cubic-bezier(.3,1.15,.4,1) calc(var(--d,0s) + .2s)}
+.cf .hh::before,.cf .mh::before{content:"";position:absolute;left:50%;bottom:50%;border-radius:99px;translate:-50% 0}
+.cf .hh::before{width:8px;height:26%;background:var(--ink)}
+.cf .mh::before{width:4px;height:40%;background:var(--a);box-shadow:0 0 12px var(--a)}
+:is(.in.clock,.in .clock) .hh{rotate:calc(var(--hr) + 360deg)}
+:is(.in.clock,.in .clock) .mh{rotate:calc(var(--mr) + 720deg)}
+/* metro line: the year top to bottom; the line draws itself, then the stations pop in date order */
+.metro{position:relative;width:100%;height:min(116cqw,56vh);margin:2cqw 0}
+.ml{position:absolute;left:50%;top:0;width:8px;height:100%;margin-left:-4px;overflow:visible}
+.ml line{stroke:var(--a);stroke-width:5;stroke-linecap:round}
+.mq{position:absolute;left:50%;top:calc(var(--y) * 1%);translate:0 -50%;padding-left:14px;font:700 clamp(9px,2.6cqw,12px)/1 var(--f);color:var(--mut);opacity:0;transition:opacity .4s}
+.mq::before{content:"";position:absolute;left:-6px;top:50%;width:12px;height:1.5px;background:var(--mut)}
+.st{position:absolute;left:50%;top:calc(var(--y) * 1%);opacity:0;scale:.3;transition:opacity .3s,scale .45s cubic-bezier(.3,1.6,.5,1)}
+.st::before{content:"";position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 4px var(--a),0 0 14px -2px var(--a)}
+.st span{position:absolute;top:0;translate:0 -50%;width:max-content;max-width:38cqw;font:800 clamp(14px,4.2cqw,19px)/1.1 var(--f);overflow-wrap:anywhere}
+.st.l span{right:7.5cqw;text-align:right}
+.st.r span{left:7.5cqw;text-align:left}
+.st small{display:block;margin-top:.3em;font:600 clamp(11px,3.2cqw,14px)/1 var(--f);color:var(--mut)}
+:is(.in.metro,.in .metro) .mq{opacity:1;transition-delay:calc(var(--d,0s) + .4s)}
+:is(.in.metro,.in .metro) .st{opacity:1;scale:1;transition-delay:calc(var(--d,0s) + 1.3s + var(--k) * .22s)}
+@media (prefers-reduced-motion:reduce){.ring,.x3,.pack,.caret,.ghost,.fs,.cloud span,.hint svg,.pill::after,.s.on .tiles,.pop,.heat i.pk::after{animation:none}.x,.s,.w>span,.rank li,.tiles i,.hist i,.lb,.vhs,.g4>div,.cloud span,.tilt,.draw *,.rp,.rp li,.rt,.vb,.vc,.yg i,.tag,.heat i,.cf .hh,.cf .mh,.mq,.st{transition-duration:.01s!important;transition-delay:0s!important}.in3{transition-duration:.2s}.bst{display:none}.scratch canvas{transition:none}}
 </style>
 </head>
 <body data-c="violet">
@@ -685,6 +714,25 @@ $$('.heat[data-items]').forEach(e => {
   e.innerHTML = it.map((r, d) => `<b>${wd.format(Date.UTC(2024, 0, 1 + d))}</b>`   // 2024-01-01 is a Monday
     + r.map((v, h) => `<i${d * 24 + h === pk ? ' class="pk"' : ''} style="--i:${d + h};--v:${v > 0 ? Math.ceil(5 * v / max) / 5 : 0}"></i>`).join('')).join('')
     + '<b></b>' + [0, 6, 12, 18].map(h => `<span>${h}</span>`).join('');
+});
+// clock: a face with 12 ticks; hands only for a valid HH:MM
+$$('.clock[data-time]').forEach(e => {
+  const t = /^(\d\d):(\d\d)$/.exec(e.dataset.time), h = t && +t[1], m = t && +t[2], ok = t && h <= 23 && m <= 59;
+  if (ok) { e.style.setProperty('--hr', `${(h % 12 + m / 60) * 30}deg`); e.style.setProperty('--mr', `${m * 6}deg`); }
+  e.insertAdjacentHTML('afterbegin', `<div class="cf" aria-hidden="true">${Array.from({length: 12}, (_, k) => `<i class="tk" style="--t:${k}"></i>`).join('')}${ok ? '<i class="hh"></i><i class="mh"></i>' : ''}</div>`);
+});
+// metro line: a station per [name, "YYYY-MM-DD"] at its date, sorted; names left and right in turn; bad dates left out
+const real = s => { const t = Date.parse(s + 'T00:00Z'); return /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(t) && new Date(t).toISOString().slice(0, 10) === s; };
+$$('.metro[data-items]').forEach(e => {
+  const y = +e.dataset.year || W.year, n = doy(`${y + 1}-1-1`, y);
+  const st = items(e).filter(r => Array.isArray(r) && typeof r[0] === 'string' && real(r[1])).map(r => [r[0], doy(r[1], y)])
+    .filter(r => r[1] >= 0 && r[1] < n).sort((a, b) => a[1] - b[1]);
+  if (!st.length) return;
+  const mon = new Intl.DateTimeFormat(W.locale, {month: 'narrow', timeZone: 'UTC'}), dt = new Intl.DateTimeFormat(W.locale, {month: 'short', day: 'numeric', timeZone: 'UTC'});
+  const y100 = d => (d / (n - 1) * 100).toFixed(2);
+  e.innerHTML = '<svg class="ml draw" aria-hidden="true"><line x1="50%" y1="0" x2="50%" y2="100%" pathLength="1"/></svg>'
+    + [0, 3, 6, 9].map(m => `<span class="mq" style="--y:${y100(doy(`${y}-${m + 1}-1`, y))}">${mon.format(Date.UTC(y, m, 1))}</span>`).join('')
+    + st.map(([nm, d], k) => `<div class="st ${k % 2 ? 'r' : 'l'}" style="--y:${y100(d)};--k:${k}"><span>${wb(nm)}<small>${dt.format(Date.UTC(y, 0, 1 + d))}</small></span></div>`).join('');
 });
 
 const hmax = Math.max(1, ...HOURS), hist = $('#hist'), hcap = $('#hcap');

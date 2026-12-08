@@ -99,6 +99,8 @@ Name your fact's shape, then take the component and the composition on its row.
 | A surprise number | scratch card | reveal | [scratch-tool-errors](../gallery/scratch-tool-errors.html) |
 | Days: a streak, a break, a special day | year grid | full-screen word or number | [yeargrid-streak](../gallery/yeargrid-streak.html) |
 | A rhythm: when in the week | week heatmap | question then answer | [heatmap-week](../gallery/heatmap-week.html) |
+| A moment: a time of day | clock | full-screen word or number | [clock-latest-night](../gallery/clock-latest-night.html) |
+| A journey: things in the order they happened | metro line | question then answer | [metro-projects](../gallery/metro-projects.html) |
 
 ## Components
 
@@ -230,6 +232,32 @@ The week as 7 rows of 24 hours, hotter where the user prompts more. The hottest 
 - `data-items`: 7 rows of 24 numbers, Monday first, midnight first. `{{week_hours_json}}` gives the user's own.
 - Name the hottest hour in the slide's text and in `aria-label`: the grid only shows it.
 - The cells sweep in from the top left. With reduced motion, the grid shows at once and the hottest hour doesn't pulse.
+
+### Clock
+
+A time of day on a clock face. The hands spin, then settle on the time.
+
+```html
+<div class="x clock" data-in="0" data-time="02:47"><b>2:47&nbsp;AM</b></div>
+```
+
+- `data-time`: `HH:MM`, 24-hour. Any other value shows the face without hands.
+- `<b>`: the time as people read it in the page's language (`2:47&nbsp;AM`, `02:47`). It is the text screen readers get.
+- With reduced motion, the hands are on the time from the start.
+
+### Metro line
+
+The year as a metro line, top to bottom, with a station for each thing on the day it happened: projects, firsts, launches.
+
+```html
+<div class="metro" data-items='[["studio-site", "2026-01-05"], ["recipe-app", "2026-04-22"]]' role="img" aria-label="…"></div>
+```
+
+- `data-items`: `[[name, "YYYY-MM-DD"], …]`, in any order; the stations are sorted by date. Dates that don't exist or fall outside the year are left out.
+- `data-year` (optional): the year of the line; it defaults to the wrapped's year.
+- 3 to 7 stations read best. Stations a few days apart can overlap: keep one of them.
+- `aria-label`: list the stations with their dates, in the page's language.
+- The line draws itself, then the stations pop in date order. With reduced motion, it shows at once.
 
 ## Compositions
 
