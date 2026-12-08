@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-08
+
 ### Added
 
 - **cost** slide, right after the tokens: what the year would have cost at API prices, and the cost per active day next to the average Anthropic publishes for Claude Code in companies ([#5](https://github.com/Zawnia/claude-wrapped/issues/5)).
@@ -16,7 +18,6 @@ All notable changes to this project are documented here. The format follows [Kee
   - `build.py --check custom.html` runs the check alone.
 - **Content-Security-Policy:** the page can't load or send anything in the background, except the web font ([#12](https://github.com/Zawnia/claude-wrapped/issues/12)).
 - `facts.json` gains `by_day` (prompts per day of the year), `week_hours` (prompts per weekday and hour), `api_cost_by_model` and each project's `last` day, for the coming slide kit ([#12](https://github.com/Zawnia/claude-wrapped/issues/12)).
-
 - **Slide kit** for custom slides ([#12](https://github.com/Zawnia/claude-wrapped/issues/12)).
   - 12 components, each fed by HTML attributes: receipt, versus, split-flap board, scratch card, year grid, week heatmap, clock, metro line, gauge, 100 dots, badge and marquee.
   - 5 motions, as classes next to `.x`: `burst`, `draw`, `slam`, `deal` and `zoom`. `.dk` and `.pw` are now `.deal` and `.zoom`.
@@ -62,6 +63,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - 19 universal slides, the story engine, and the fictional demo persona.
 - Plugin and marketplace manifests, end-to-end tests, CI on Linux, macOS and Windows.
 
-[Unreleased]: https://github.com/Zawnia/claude-wrapped/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Zawnia/claude-wrapped/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Zawnia/claude-wrapped/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Zawnia/claude-wrapped/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Zawnia/claude-wrapped/releases/tag/v1.0.0
