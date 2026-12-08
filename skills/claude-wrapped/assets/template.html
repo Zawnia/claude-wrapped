@@ -324,7 +324,22 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
 .st small{display:block;margin-top:.3em;font:600 clamp(11px,3.2cqw,14px)/1 var(--f);color:var(--mut)}
 :is(.in.metro,.in .metro) .mq{opacity:1;transition-delay:calc(var(--d,0s) + .4s)}
 :is(.in.metro,.in .metro) .st{opacity:1;scale:1;transition-delay:calc(var(--d,0s) + 1.3s + var(--k) * .22s)}
-@media (prefers-reduced-motion:reduce){.ring,.x3,.pack,.caret,.ghost,.fs,.cloud span,.hint svg,.pill::after,.s.on .tiles,.pop,.heat i.pk::after{animation:none}.x,.s,.w>span,.rank li,.tiles i,.hist i,.lb,.vhs,.g4>div,.cloud span,.tilt,.draw *,.rp,.rp li,.rt,.vb,.vc,.yg i,.tag,.heat i,.cf .hh,.cf .mh,.mq,.st{transition-duration:.01s!important;transition-delay:0s!important}.in3{transition-duration:.2s}.bst{display:none}.scratch canvas{transition:none}}
+/* gauge: a half dial cut into named ranges; the needle swings past the value, then settles */
+.gauge{display:grid;justify-items:center;gap:2cqw;width:min(80cqw,340px);margin:4cqw auto 0}
+.gauge>b{font:900 expanded clamp(40px,14cqw,72px)/1 var(--f);color:var(--a);letter-spacing:-.03em}
+.gw{position:relative;width:100%;aspect-ratio:100/54}
+.gw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gw path{fill:none;stroke-width:9}
+.gw::after{content:"";position:absolute;left:50%;top:92.6%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 4px var(--bg)}
+.nd{position:absolute;left:50%;bottom:7.4%;width:5px;height:66%;margin-left:-2.5px;border-radius:99px;background:var(--ink);box-shadow:0 0 12px #000a;transform-origin:50% 100%;rotate:-90deg;transition:rotate 1.7s cubic-bezier(.3,1.5,.45,1) calc(var(--d,0s) + .3s)}
+:is(.in.gauge,.in .gauge) .nd{rotate:var(--nd,-90deg)}
+.gz{padding:.35em 1em;border-radius:99px;background:#ffffff17;font:700 clamp(15px,4.4cqw,20px)/1.2 var(--f);opacity:0;transition:opacity .4s}
+:is(.in.gauge,.in .gauge) .gz{opacity:1;transition-delay:calc(var(--d,0s) + 1.6s)}
+/* 100 dots: a share; the first N light up in reading order, the rest stay faint */
+.dots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2.4cqw;width:min(68cqw,300px);margin:4cqw auto}
+.dots i{aspect-ratio:1;border-radius:50%;background:#ffffff1c;transition:background .25s,box-shadow .25s,scale .25s}
+:is(.in.dots,.in .dots) i.lit{background:var(--a);box-shadow:0 0 10px -2px var(--a);transition-delay:calc(var(--d,0s) + var(--i) * 12ms)}
+@media (prefers-reduced-motion:reduce){.ring,.x3,.pack,.caret,.ghost,.fs,.cloud span,.hint svg,.pill::after,.s.on .tiles,.pop,.heat i.pk::after{animation:none}.x,.s,.w>span,.rank li,.tiles i,.hist i,.lb,.vhs,.g4>div,.cloud span,.tilt,.draw *,.rp,.rp li,.rt,.vb,.vc,.yg i,.tag,.heat i,.cf .hh,.cf .mh,.mq,.st,.nd,.gz,.dots i{transition-duration:.01s!important;transition-delay:0s!important}.in3{transition-duration:.2s}.bst{display:none}.scratch canvas{transition:none}}
 </style>
 </head>
 <body data-c="violet">
@@ -733,6 +748,25 @@ $$('.metro[data-items]').forEach(e => {
   e.innerHTML = '<svg class="ml draw" aria-hidden="true"><line x1="50%" y1="0" x2="50%" y2="100%" pathLength="1"/></svg>'
     + [0, 3, 6, 9].map(m => `<span class="mq" style="--y:${y100(doy(`${y}-${m + 1}-1`, y))}">${mon.format(Date.UTC(y, m, 1))}</span>`).join('')
     + st.map(([nm, d], k) => `<div class="st ${k % 2 ? 'r' : 'l'}" style="--y:${y100(d)};--k:${k}"><span>${wb(nm)}<small>${dt.format(Date.UTC(y, 0, 1 + d))}</small></span></div>`).join('');
+});
+// gauge: a band per [name, upper bound] range in --c3, --c1, --a; the needle angle is -90° at min, +90° at max
+$$('.gauge').forEach(e => {
+  const v = parseFloat(e.dataset.value), lo = parseFloat(e.dataset.min ?? 0), hi = parseFloat(e.dataset.max ?? 100), ok = Number.isFinite(v) && hi > lo;
+  const f = x => Math.min(1, Math.max(0, (x - lo) / (hi - lo))), zones = items(e).filter(pair);
+  const pt = t => `${(50 - 42 * Math.cos(Math.PI * t)).toFixed(2)} ${(50 - 42 * Math.sin(Math.PI * t)).toFixed(2)}`;
+  const bands = (zones.length ? zones : [['', hi]]).map(([, up], k, z) => {
+    const a = k ? f(z[k - 1][1]) : 0, b = f(up);
+    return b > a ? `<path d="M${pt(a + (k ? .006 : 0))}A42 42 0 0 1 ${pt(b - (k < z.length - 1 ? .006 : 0))}" style="stroke:var(${['--c3', '--c1', '--a'][k % 3]})"/>` : '';
+  }).join('');
+  if (ok) e.style.setProperty('--nd', `${(-90 + 180 * f(v)).toFixed(1)}deg`);
+  e.insertAdjacentHTML('afterbegin', `<div class="gw" aria-hidden="true"><svg viewBox="0 0 100 54">${bands}</svg><i class="nd"></i></div>`);
+  const z = ok && zones.find(r => v <= r[1]);
+  if (z) e.insertAdjacentHTML('beforeend', `<span class="gz">${esc(z[0])}</span>`);
+});
+// 100 dots: the first round(pct) of 100 are lit, in reading order
+$$('.dots[data-pct]').forEach(e => {
+  const p = parseFloat(e.dataset.pct), n = Number.isFinite(p) ? Math.min(100, Math.max(0, Math.round(p))) : 0;
+  e.innerHTML = Array.from({length: 100}, (_, k) => `<i${k < n ? ' class="lit"' : ''} style="--i:${k}"></i>`).join('');
 });
 
 const hmax = Math.max(1, ...HOURS), hist = $('#hist'), hcap = $('#hcap');

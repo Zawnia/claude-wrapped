@@ -101,6 +101,8 @@ Name your fact's shape, then take the component and the composition on its row.
 | A rhythm: when in the week | week heatmap | question then answer | [heatmap-week](../gallery/heatmap-week.html) |
 | A moment: a time of day | clock | full-screen word or number | [clock-latest-night](../gallery/clock-latest-night.html) |
 | A journey: things in the order they happened | metro line | question then answer | [metro-projects](../gallery/metro-projects.html) |
+| A ratio or score, with named ranges | gauge | question then answer | [gauge-parallel](../gallery/gauge-parallel.html) |
+| A share: N in 100 | 100 dots | question then answer | [dots-cache](../gallery/dots-cache.html) |
 
 ## Components
 
@@ -258,6 +260,32 @@ The year as a metro line, top to bottom, with a station for each thing on the da
 - 3 to 7 stations read best. Stations a few days apart can overlap: keep one of them.
 - `aria-label`: list the stations with their dates, in the page's language.
 - The line draws itself, then the stations pop in date order. With reduced motion, it shows at once.
+
+### Gauge
+
+A value on a half dial cut into named ranges. The needle swings past the value and settles on it; the name of its range shows under the number.
+
+```html
+<div class="gauge" data-value="1.44" data-min="1" data-max="3" data-items='[["one at a time", 1.2], ["side by side", 2], ["orchestra", 3]]' role="img" aria-label="…"><b>1.4</b></div>
+```
+
+- `data-value`, `data-min`, `data-max`: numbers; the dial runs from min to max.
+- `data-items`: the ranges, `[[name, upper bound], …]`, lowest first; the first range starts at min. Names in the page's language, two or three words.
+- `<b>`: the value as people read it.
+- `aria-label`: the value and the name of its range.
+- With reduced motion, the needle is on the value from the start.
+
+### 100 dots
+
+A share as 100 dots: the first N light up, the rest stay faint.
+
+```html
+<div class="dots" data-pct="94" role="img" aria-label="…"></div>
+```
+
+- `data-pct`: the share, 0 to 100; it is rounded to a whole dot.
+- Say the share in the text too: « 94 in 100 » reads faster than a count of dots.
+- With reduced motion, the dots are lit from the start.
 
 ## Compositions
 

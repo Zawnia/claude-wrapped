@@ -20,3 +20,5 @@ Browse them all in the [showroom](https://zawnia.github.io/claude-wrapped/galler
 | A rhythm | [Your week, hour by hour](heatmap-week.html) | heat | question then answer |
 | A moment | [Your latest night](clock-latest-night.html) | clock | full-screen |
 | A journey | [Your year as a metro line](metro-projects.html) | metro | question then answer |
+| A ratio or score | [How many sessions you ran at once](gauge-parallel.html) | gauge | question then answer |
+| A share | [How much of your input came from the cache](dots-cache.html) | dots | question then answer |
