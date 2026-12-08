@@ -271,7 +271,31 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
 .scratch small{font:700 clamp(14px,4.2cqw,20px)/1.2 var(--f);color:var(--mut)}
 .scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .4s}
 .scratch.done canvas{opacity:0;pointer-events:none}
-@media (prefers-reduced-motion:reduce){.ring,.x3,.pack,.caret,.ghost,.fs,.cloud span,.hint svg,.pill::after,.s.on .tiles,.pop{animation:none}.x,.s,.w>span,.rank li,.tiles i,.hist i,.lb,.vhs,.g4>div,.cloud span,.tilt,.draw *,.rp,.rp li,.rt,.vb,.vc{transition-duration:.01s!important;transition-delay:0s!important}.in3{transition-duration:.2s}.bst{display:none}.scratch canvas{transition:none}}
+/* year grid: a cell per day, Monday to Sunday down each column; marks pick out a streak, a break, a day */
+.yeargrid{position:relative;width:100%;margin:3cqw 0;padding-top:30px}
+.yeargrid:has(.tag.below){padding-bottom:30px}
+.ym,.yg{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:.4cqw}
+.ym{margin-bottom:1cqw;font:700 clamp(9px,2.6cqw,12px)/1 var(--f);color:var(--mut);text-align:left}
+.yg{grid-template-rows:repeat(7,auto);row-gap:.4cqw}
+.yg i,.heat i{aspect-ratio:1;border-radius:.7cqw;background:color-mix(in srgb,var(--a) calc(var(--v,0) * 100%),#ffffff14);opacity:0;scale:.3;transition:opacity .3s,scale .3s}
+:is(.in.yeargrid,.in .yeargrid) .yg i{opacity:1;scale:1;transition-delay:calc(var(--d,0s) + var(--i) * 4ms)}
+.yg .mk-glow{background:var(--a);box-shadow:0 0 6px var(--a)}
+.yg .mk-dark{background:none;box-shadow:inset 0 0 0 1px var(--mut)}
+.yg .mk-dot{box-shadow:0 0 0 1.5px var(--ink)}
+.tag{position:absolute;top:0;left:calc(var(--x) * 1%);translate:calc(var(--x) * -1%) 0;padding:3px 8px;border-radius:99px;background:#ffffff1f;white-space:nowrap;font:700 clamp(11px,3.2cqw,14px)/1.2 var(--f);color:var(--ink);opacity:0;transition:opacity .4s}
+.tag::after{content:"";position:absolute;top:100%;left:calc(var(--x) * 1%);width:1.5px;height:7px;background:#ffffff59}
+.tag.below{top:auto;bottom:0}
+.tag.below::after{top:auto;bottom:100%}
+:is(.in.yeargrid,.in .yeargrid) .tag{opacity:1;transition-delay:calc(var(--d,0s) + 1.6s)}
+/* week heatmap: 7 days × 24 hours, swept in from the top left; the hottest hour pulses */
+.heat{display:grid;grid-template-columns:auto repeat(24,minmax(0,1fr));gap:.6cqw;align-items:center;width:100%;margin:4cqw 0}
+.heat b{padding-right:1.4cqw;font:700 clamp(10px,2.8cqw,13px)/1 var(--f);color:var(--mut)}
+.heat span{grid-column:span 6;padding-top:1cqw;text-align:left;font:600 clamp(10px,2.8cqw,13px)/1 var(--f);color:var(--mut)}
+:is(.in.heat,.in .heat) i{opacity:1;scale:1;transition-delay:calc(var(--d,0s) + var(--i) * 30ms)}
+.heat i.pk{position:relative;background:var(--a);box-shadow:0 0 10px var(--a)}
+.heat i.pk::after{content:"";position:absolute;inset:-3px;border:2px solid var(--a);border-radius:50%;animation:pk 1.6s ease-out infinite}
+@keyframes pk{from{scale:.6;opacity:1}to{scale:2.4;opacity:0}}
+@media (prefers-reduced-motion:reduce){.ring,.x3,.pack,.caret,.ghost,.fs,.cloud span,.hint svg,.pill::after,.s.on .tiles,.pop,.heat i.pk::after{animation:none}.x,.s,.w>span,.rank li,.tiles i,.hist i,.lb,.vhs,.g4>div,.cloud span,.tilt,.draw *,.rp,.rp li,.rt,.vb,.vc,.yg i,.tag,.heat i{transition-duration:.01s!important;transition-delay:0s!important}.in3{transition-duration:.2s}.bst{display:none}.scratch canvas{transition:none}}
 </style>
 </head>
 <body data-c="violet">
@@ -621,6 +645,47 @@ function reveal(e) {
   e.classList.add('done');
   e.setAttribute('aria-label', [...e.childNodes].map(n => n.textContent.trim()).filter(Boolean).join(' '));
 }
+// year grid: one cell per day of the year, 4 levels of value ÷ max; marks: [kind, "YYYY-MM-DD", "YYYY-MM-DD", label]
+const doy = (s, y) => { const [a, b, c] = String(s).split('-').map(Number); return Math.round((Date.UTC(a, b - 1, c) - Date.UTC(y, 0, 1)) / 864e5); };
+$$('.yeargrid[data-items]').forEach(e => {
+  const it = items(e);
+  if (!it.length) return;
+  const y = +e.dataset.year || W.year, n = doy(`${y + 1}-1-1`, y), o = (new Date(y, 0, 1).getDay() + 6) % 7;
+  const col = k => Math.floor((k + o) / 7), cols = col(n - 1) + 1, max = Math.max(0, ...it.filter(Number.isFinite)) || 1, mk = Array(n).fill('');
+  let marks = [];
+  try { marks = JSON.parse(e.dataset.marks || '[]'); } catch (x) { console.error('data-marks is not JSON', e, x); }
+  const tags = (Array.isArray(marks) ? marks : []).map(m => {
+    if (!Array.isArray(m) || !['glow', 'dark', 'dot'].includes(m[0])) return '';
+    const a = Math.max(0, doy(m[1], y)), b = Math.min(n - 1, doy(m[2], y));
+    if (!(a <= b)) return '';
+    for (let k = a; k <= b; k++) mk[k] = ` class="mk-${m[0]}"`;
+    return m[3] ? `<span class="tag" style="--x:${((col(a) + .5) / cols * 100).toFixed(1)}">${esc(m[3])}</span>` : '';
+  }).join('');
+  const mon = new Intl.DateTimeFormat(W.locale, {month: 'narrow', timeZone: 'UTC'});
+  const months = Array.from({length: 12}, (_, m) => `<span style="grid-column:${col(doy(`${y}-${m + 1}-1`, y)) + 1}">${mon.format(Date.UTC(y, m, 1))}</span>`).join('');
+  const cells = Array.from({length: n}, (_, k) => `<i${mk[k]} style="grid-area:${(k + o) % 7 + 1}/${col(k) + 1};--i:${k};--v:${+it[k] > 0 ? Math.ceil(4 * it[k] / max) / 4 : 0}"></i>`).join('');
+  e.style.setProperty('--cols', cols);
+  e.innerHTML = `<div class="ym" aria-hidden="true">${months}</div><div class="yg">${cells}</div>${tags}`;
+});
+// a mark's label sits above the grid, or below it when it would overlap a label already above; run once the font is in
+function pin(e) {
+  const up = [];
+  $$('.tag', e).forEach(t => {
+    t.classList.remove('below');
+    const r = t.getBoundingClientRect();
+    if (up.some(p => r.left < p.right + 4 && r.right > p.left - 4)) t.classList.add('below'); else up.push(r);
+  });
+}
+// week heatmap: 7 rows of 24 hours, Monday and midnight first; 5 levels of value ÷ max; the first maximum pulses
+$$('.heat[data-items]').forEach(e => {
+  const it = items(e);
+  if (it.length !== 7 || !it.every(r => Array.isArray(r) && r.length === 24 && r.every(Number.isFinite))) return;
+  const flat = it.flat(), max = Math.max(...flat), pk = max > 0 ? flat.indexOf(max) : -1;
+  const wd = new Intl.DateTimeFormat(W.locale, {weekday: 'narrow', timeZone: 'UTC'});
+  e.innerHTML = it.map((r, d) => `<b>${wd.format(Date.UTC(2024, 0, 1 + d))}</b>`   // 2024-01-01 is a Monday
+    + r.map((v, h) => `<i${d * 24 + h === pk ? ' class="pk"' : ''} style="--i:${d + h};--v:${v > 0 ? Math.ceil(5 * v / max) / 5 : 0}"></i>`).join('')).join('')
+    + '<b></b>' + [0, 6, 12, 18].map(h => `<span>${h}</span>`).join('');
+});
 
 const hmax = Math.max(1, ...HOURS), hist = $('#hist'), hcap = $('#hcap');
 set('#hist', HOURS.map((v, h) => `<i class="${v === hmax ? 'pk' : ''}" style="--i:${h};--h:${(v / hmax * 100).toFixed(1)}%"></i>`).join(''));
@@ -887,6 +952,7 @@ S.forEach(s => s.setAttribute('aria-hidden', 'true'));
 const fontsIn = document.fonts ? document.fonts.load('800 24px Archivo').catch(() => {}) : Promise.resolve();
 Promise.race([fontsIn, new Promise(r => setTimeout(r, 1500))]).then(() => {
   fitAll();
+  $$('.yeargrid').forEach(pin);
   started = true;
   S[0].classList.remove('on');
   go(0);

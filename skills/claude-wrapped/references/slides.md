@@ -97,6 +97,8 @@ Name your fact's shape, then take the component and the composition on its row.
 | A comparison: A against B | versus | versus | [versus-sundays](../gallery/versus-sundays.html) |
 | One word or name | split-flap board | reveal | [splitflap-top-word](../gallery/splitflap-top-word.html) |
 | A surprise number | scratch card | reveal | [scratch-tool-errors](../gallery/scratch-tool-errors.html) |
+| Days: a streak, a break, a special day | year grid | full-screen word or number | [yeargrid-streak](../gallery/yeargrid-streak.html) |
+| A rhythm: when in the week | week heatmap | question then answer | [heatmap-week](../gallery/heatmap-week.html) |
 
 ## Components
 
@@ -202,6 +204,32 @@ A surprise number under a foil. A finger or the mouse scratches the foil off. A 
 - `aria-label`: the instruction, in the page's language. Once revealed, the card is read by its own text.
 - Give its step `0` in `data-dur`, so the slide waits while the user scratches.
 - With reduced motion, the foil vanishes at once when the card is revealed.
+
+### Year grid
+
+Every day of the year as a cell, Monday to Sunday down each column, lit by how much the user prompted that day. Marks pick out a streak, a break or a special day.
+
+```html
+<div class="x yeargrid" data-in="0" data-items="{{by_day_json}}" data-marks='[["glow", "2026-09-14", "2026-10-17", "34 days in a row"], ["dark", "2026-08-04", "2026-08-19", "16 days off"]]' role="img" aria-label="…"></div>
+```
+
+- `data-items`: one number per day from January 1. `{{by_day_json}}` gives the user's own.
+- `data-marks` (optional): `[kind, "YYYY-MM-DD", "YYYY-MM-DD", label]`, first and last day included. `glow` lights a streak, `dark` outlines a break, `dot` rings a day (give the same date twice). Each label is pinned over its first week; keep it to a few words.
+- `data-year` (optional): the year the days belong to; it defaults to the wrapped's year.
+- `aria-label`: say what the grid shows, with the marked dates, in the page's language.
+- The cells light up day by day. With reduced motion, the grid shows at once.
+
+### Week heatmap
+
+The week as 7 rows of 24 hours, hotter where the user prompts more. The hottest hour pulses.
+
+```html
+<div class="heat" data-items="{{week_hours_json}}" role="img" aria-label="…"></div>
+```
+
+- `data-items`: 7 rows of 24 numbers, Monday first, midnight first. `{{week_hours_json}}` gives the user's own.
+- Name the hottest hour in the slide's text and in `aria-label`: the grid only shows it.
+- The cells sweep in from the top left. With reduced motion, the grid shows at once and the hottest hour doesn't pulse.
 
 ## Compositions
 

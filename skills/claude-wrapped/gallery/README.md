@@ -16,3 +16,5 @@ Browse them all in the [showroom](https://zawnia.github.io/claude-wrapped/galler
 | A comparison | [Sundays against Mondays](versus-sundays.html) | vs | versus |
 | One word or name | [Your word of the year](splitflap-top-word.html) | flap | reveal |
 | A surprise number | [How many tool calls failed](scratch-tool-errors.html) | scratch | reveal |
+| Days: a streak, a break, a special day | [Your year, day by day](yeargrid-streak.html) | yeargrid | full-screen |
+| A rhythm | [Your week, hour by hour](heatmap-week.html) | heat | question then answer |

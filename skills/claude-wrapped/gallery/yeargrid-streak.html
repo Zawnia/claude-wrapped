@@ -1,0 +1,12 @@
+<!--
+shape: days: a streak, a break, a special day
+components: yeargrid
+composition: full-screen
+facts: by_day, best_streak, best_streak_from, longest_break
+author: Zawnia
+-->
+<section class="s" data-after="streak" data-c="lime" data-bg="dim" data-dur="8000" aria-label="Your year, day by day">
+  <h2 class="x t1" data-in="0">Your year, day by day.</h2>
+  <div class="x yeargrid" data-in="0" style="--d:.4s" data-items="{{by_day_json}}" data-marks='[["glow", "2026-09-14", "2026-10-17", "34 days in a row"], ["dark", "2026-08-04", "2026-08-19", "16 days off"]]' role="img" aria-label="Prompts per day in 2026: a 34-day streak from September 14 to October 17, and 16 days off in August."></div>
+  <p class="x p" data-in="0" style="--d:2.2s">Sixteen days off in August, then <b>34 days in a row</b> from mid-September.</p>
+</section>
