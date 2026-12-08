@@ -23,9 +23,10 @@ THEMES = {"lime", "violet", "coral", "cyan", "pink", "warm"}
 NO_TAGS = {"iframe", "object", "embed", "link", "meta", "base", "form"}
 # the page holds prompts: a custom slide may not reach the network (the CSP blocks it too).
 # A URL follows a scheme, a quote, = or ( (src, href, url(), fetch('//…')); the SVG namespace is a name, not a request.
-URL = re.compile(r"""(?:https?:|(?<=[="'(`]))//(?!www\.w3\.org/)[A-Za-z0-9.-]+\.[A-Za-z]{2,}""")
-API = re.compile(r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|\bimport\s*\(|\beval\s*\(|new\s+Function"
-                 r"|window\.open")  # searched in scripts and on* handlers only: slide text may name them
+URL = re.compile(r"""(?:https?:|(?<=[="'(`]))//(?!www\.w3\.org/)(?:[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\d{1,3}(?:\.\d{1,3}){3}"""
+                 r"""|localhost\b|\[[0-9A-Fa-f:.]+\])""")
+API = re.compile(r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection|\bimport\s*\(|\beval\s*\("
+                 r"|new\s+Function|window\.open")  # searched in scripts and on* handlers only: slide text may name them
 SECTION = re.compile(r"<section\b.*?</section>", re.S | re.I)
 uncomment = lambda text: re.sub(r"<!--.*?-->", "", text, flags=re.S)
 
@@ -34,14 +35,35 @@ def no_constant(c):
     raise ValueError(c)  # NaN and Infinity: Python reads them, the page's JSON.parse doesn't
 
 
-def pairs(v):
-    """True when v is what the engine reads from data-items: JSON [[label, number], …]."""
+def load(v):
+    """The parsed JSON of an attribute, or None."""
     try:
-        x = json.loads(v or "", parse_constant=no_constant)
+        return json.loads(v or "", parse_constant=no_constant)
+    except ValueError:
+        return None
+
+
+def day(s):
+    try:
+        return isinstance(s, str) and bool(date.fromisoformat(s))
     except ValueError:
         return False
-    return isinstance(x, list) and all(isinstance(p, list) and len(p) == 2 and isinstance(p[0], str)
-                                       and type(p[1]) in (int, float) for p in x)
+
+
+num = lambda x: type(x) in (int, float)
+listof = lambda x, ok: isinstance(x, list) and all(ok(e) for e in x)
+pairs = lambda x: listof(x, lambda p: isinstance(p, list) and len(p) == 2 and isinstance(p[0], str) and num(p[1]))
+two = lambda x: pairs(x) and len(x) == 2
+dated = lambda x: listof(x, lambda p: isinstance(p, list) and len(p) == 2 and isinstance(p[0], str) and day(p[1]))
+numbers = lambda x: listof(x, num)
+grid = lambda x: isinstance(x, list) and len(x) == 7 and all(listof(r, num) and len(r) == 24 for r in x)
+marks = lambda x: listof(x, lambda m: isinstance(m, list) and len(m) == 4 and m[0] in ("glow", "dark", "dot")
+                         and day(m[1]) and day(m[2]) and isinstance(m[3], str))
+# what each component reads from data-items; any other element reads [[label, number], …]
+SHAPES = {"vs": (two, "exactly two [label, number] pairs"), "metro": (dated, '[[name, "YYYY-MM-DD"], …]'),
+          "yeargrid": (numbers, "[number, …]"), "heat": (grid, "7 rows of 24 numbers")}
+PAIRS = (pairs, "[[label, number], …]")
+MARKS = (marks, '[["glow" or "dark" or "dot", "YYYY-MM-DD", "YYYY-MM-DD", label], …]')
 
 
 class Tags(HTMLParser):
@@ -57,8 +79,11 @@ class Tags(HTMLParser):
         self.code += [v for k, v in attrs if k.startswith("on") and v]
         if a.get("id"):
             self.ids.append(a["id"])
-        if "data-items" in a and "{{" not in (a["data-items"] or "") and not pairs(a["data-items"]):
-            self.items.append(a["data-items"] or "")
+        shape = next((SHAPES[c] for c in (a.get("class") or "").split() if c in SHAPES), PAIRS)
+        for attr, (ok, desc) in (("data-items", shape), ("data-marks", MARKS)):
+            v = a[attr] or "" if attr in a else None
+            if v is not None and "{{" not in v and not ok(load(v)):
+                self.items.append((attr, v, desc))
 
     def handle_endtag(self, tag):
         self.script = self.script and tag != "script"
@@ -100,18 +125,24 @@ def check(text, known, taken):
         elif a["data-after"] not in known:
             say(f'data-after="{a["data-after"]}" is not a universal slide')
         for i in p.ids:
-            say(f'id="{i}" is already used by the template') if i in taken else say(f'id="{i}" appears twice') if i in seen else None
+            if i in taken:
+                say(f'id="{i}" is already used by the template')
+            elif i in seen:
+                say(f'id="{i}" appears twice')
             seen.add(i)
         for tg in sorted(p.tags & NO_TAGS):
             say(f"<{tg}> is not allowed")
-        for v in p.items:
-            say(f"data-items={v[:40]!r} is not JSON [[label, number], …]; put the JSON in single quotes")
+        for attr, v, desc in p.items:
+            say(f"{attr}={v[:40]!r} is not JSON {desc}; put the JSON in single quotes")
         for m in URL.findall(chunk) + API.findall("\n".join(p.code)):
             say(f"{m.strip()!r}: a slide may not use the network")
     return errors, warnings
 
 
 if args[:1] == ["--check"]:
+    if not args[1:]:
+        print("usage: build.py --check custom.html [more.html …]", file=sys.stderr)
+        sys.exit(2)
     bad = False
     for path in args[1:]:
         errs, warns = check(open(path, encoding="utf-8").read(), KNOWN, TAKEN)

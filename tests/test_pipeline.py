@@ -200,6 +200,20 @@ class Pipeline(unittest.TestCase):
                 ("data-items in double quotes", g('<div class="shelf" data-items="[["git", 9]]"></div>'), 1, "Your magic words: data-items"),
                 ("data-items not pairs", g("<div class=\"cloud\" data-items='[\"Rust\"]'></div>"), 1, "data-items"),
                 ("NaN in data-items", g("<div class=\"cloud\" data-items='[[\"Rust\", NaN]]'></div>"), 1, "data-items"),
+                ("ip url", g('<img src="http://127.0.0.1:8000/a.png" alt="">'), 1, "Your magic words"),
+                ("localhost url", g('<img src="//localhost:8000/a.png" alt="">'), 1, "Your magic words"),
+                ("peer connection", g("<script>new RTCPeerConnection()</script>"), 1, "Your magic words"),
+                ("year numbers", g("<div class=\"yeargrid\" data-items='[0, 3, 1.5]'></div>"), 0, None),
+                ("year not numbers", g("<div class=\"yeargrid\" data-items='[[\"a\", 1]]'></div>"), 1, "data-items"),
+                ("year from a slot", g('<div class="yeargrid" data-items="{{by_day_json}}"></div>'), 0, None),
+                ("heat grid", g(f"<div class=\"heat\" data-items='{json.dumps([[0] * 24] * 7)}'></div>"), 0, None),
+                ("heat short row", g(f"<div class=\"heat\" data-items='{json.dumps([[0] * 23] * 7)}'></div>"), 1, "7 rows of 24"),
+                ("metro dates", g("<div class=\"metro\" data-items='[[\"studio-site\", \"2026-01-05\"]]'></div>"), 0, None),
+                ("metro bad date", g("<div class=\"metro\" data-items='[[\"studio-site\", \"Jan 5\"]]'></div>"), 1, "data-items"),
+                ("vs two", g("<div class=\"vs\" data-items='[[\"Sundays\", 623], [\"Mondays\", 311]]'></div>"), 0, None),
+                ("vs three", g("<div class=\"vs\" data-items='[[\"a\", 1], [\"b\", 2], [\"c\", 3]]'></div>"), 1, "exactly two"),
+                ("marks", g("<div class=\"yeargrid\" data-items='[1]' data-marks='[[\"glow\", \"2026-09-14\", \"2026-10-17\", \"34 days\"]]'></div>"), 0, None),
+                ("bad mark kind", g("<div class=\"yeargrid\" data-items='[1]' data-marks='[[\"shine\", \"2026-09-14\", \"2026-10-17\", \"x\"]]'></div>"), 1, "data-marks"),
                 ("script after the slides", good + '<script>fetch("https://evil.example")</script>', 1, "outside"),
                 ("iframe before the slides", "<iframe></iframe>" + good, 1, "outside"),
                 ("nested section", g('<section class="s"></section><div id="hist"></div>'), 1, "outside"),
@@ -211,6 +225,11 @@ class Pipeline(unittest.TestCase):
                     self.assertTrue(r.stdout.strip().endswith(": ok"), r.stdout)
                 else:
                     self.assertIn(said, r.stderr)
+
+    def test_check_needs_a_file(self):
+        r = run("build.py", "--check")
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("usage", r.stderr)
 
     def test_cost_by_model_leaves_out_models_unused_this_year(self):
         with tempfile.TemporaryDirectory() as tmp:
