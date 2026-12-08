@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Claude Wrapped 2026</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg fill='%23d2f55a'%3E%3Crect x='-8' y='-48' width='16' height='96' rx='8'/%3E%3Crect x='-8' y='-48' width='16' height='96' rx='8' transform='rotate(45)'/%3E%3Crect x='-8' y='-48' width='16' height='96' rx='8' transform='rotate(90)'/%3E%3Crect x='-8' y='-48' width='16' height='96' rx='8' transform='rotate(135)'/%3E%3C/g%3E%3C/svg%3E">
@@ -330,7 +331,7 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
   </section>
 
   <section class="s" data-c="coral" data-bg="side" data-id="cloud" data-dur="4200" aria-label="Langages">
-    <div class="x cloud" data-in="0" id="cloud" aria-hidden="true"></div>
+    <div class="x cloud" data-in="0" aria-hidden="true" data-items="[[&quot;TypeScript&quot;, 1840], [&quot;Markdown&quot;, 1210], [&quot;Python&quot;, 980], [&quot;CSS&quot;, 620], [&quot;HTML&quot;, 540], [&quot;JSON&quot;, 330], [&quot;SQL&quot;, 210], [&quot;YAML&quot;, 120], [&quot;Shell&quot;, 80], [&quot;Svelte&quot;, 64], [&quot;Rust&quot;, 22], [&quot;TOML&quot;, 14], [&quot;SVG&quot;, 9]]"></div>
     <h2 class="x t1 xl" data-in="0">Tu as touché à 13 langages</h2>
     <p class="x p" data-in="0" style="--d:.8s">Et oui, on compte le YAML.</p>
   </section>
@@ -341,11 +342,11 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
   </section>
 
   <section class="s" data-c="pink" data-bg="rings" data-id="status" data-dur="3200,9500" aria-label="Statut">
-    <div class="x flo" data-in="0" id="flo" aria-hidden="true"></div>
+    <div class="x flo" data-in="0" aria-hidden="true"></div>
     <div class="stack">
       <div class="x" data-in="0" data-out="1"><h2 class="t1 xl">Entre Claude et toi, ça faisait des étincelles.</h2><p class="p">Alors, quel est ton statut&nbsp;?</p></div>
       <div class="x" data-in="1">
-        <svg class="x3" viewBox="-60 -58 120 128" aria-hidden="true"><g fill="#4b237a" id="ext"></g><use href="#spk" fill="url(#ir)"/></svg>
+        <svg class="x3" viewBox="-60 -58 120 128" aria-hidden="true"><g fill="#4b237a" class="ext"></g><use href="#spk" fill="url(#ir)"/></svg>
         <p class="lbl">Ton statut</p>
         <p class="t1 xl" style="margin-top:1cqw">Accro aux skills</p>
         <p class="p">196 lancements de skills, 14 différents. Tu as une méthode pour tout.</p>
@@ -355,7 +356,7 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
   </section>
 
   <section class="s" data-c="coral" data-bg="dim" data-id="projects" data-dur="4500" aria-label="Projets">
-    <div class="tiles" id="tiles" aria-hidden="true"></div>
+    <div class="tiles" aria-hidden="true"></div>
     <h2 class="x t1 xl over" data-in="0">37 projets ont rythmé ton année</h2>
   </section>
 
@@ -412,8 +413,8 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
       <div class="x" data-in="1" style="--d:.5s">
         <p class="lbl">Ton espace Claude</p>
         <h2 class="t1" style="margin-top:1.5cqw">Dans le tout dernier vidéoclub du terminal</h2>
-        <div class="shelf" id="shelf" data-nonav tabindex="0" aria-label="Étagère de tes commandes les plus lancées"><div class="rows" id="tapes"></div></div>
-        <div class="look"><button class="ic" id="sl" type="button" aria-label="Regarder à gauche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><span>Regarde autour de toi</span><button class="ic" id="sr" type="button" aria-label="Regarder à droite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+        <div class="shelf" tabindex="0" aria-label="Étagère de tes commandes les plus lancées" data-items="[[&quot;git&quot;, 2104], [&quot;npm&quot;, 1630], [&quot;ls&quot;, 980], [&quot;cd&quot;, 870], [&quot;cat&quot;, 650], [&quot;python&quot;, 610], [&quot;grep&quot;, 540], [&quot;node&quot;, 330], [&quot;npx&quot;, 290], [&quot;mkdir&quot;, 220], [&quot;curl&quot;, 140], [&quot;docker&quot;, 120], [&quot;rm&quot;, 110], [&quot;echo&quot;, 98], [&quot;find&quot;, 80], [&quot;sed&quot;, 76], [&quot;pnpm&quot;, 60], [&quot;uv&quot;, 44], [&quot;head&quot;, 40], [&quot;tail&quot;, 38], [&quot;jq&quot;, 30], [&quot;sqlite3&quot;, 22], [&quot;make&quot;, 18], [&quot;ffmpeg&quot;, 12]]"></div>
+        <div class="look"><button class="ic" data-shelf="-1" type="button" aria-label="Regarder à gauche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><span>Regarde autour de toi</span><button class="ic" data-shelf="1" type="button" aria-label="Regarder à droite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
         <p class="p">Entre deux <b>npm</b>, tu as surtout parlé à git&nbsp;: 2&#8239;104 fois. Et quelques <b>ffmpeg</b> pour les vidéos de l'atelier.</p>
       </div>
     </div>
@@ -423,7 +424,7 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
     <div class="stack" id="deck">
       <div class="x" data-in="0" data-out="1"><h2 class="t1 xl">Tu as travaillé avec 6 modèles</h2><p class="p">Tes cinq préférés se cachent à l'intérieur.</p></div>
       <div class="x pkw" data-in="1" data-out="2">
-        <button class="pack tilt" id="pack" type="button" aria-label="Ouvrir le paquet Ton Top Modèles"><b class="fit">Ton<br>Top<br>Modèles</b><i>Claude 2026</i><small>Cartes à collectionner<br>N° 1 à 5</small><span class="sh"></span></button>
+        <button class="pack tilt" type="button" aria-label="Ouvrir le paquet Ton Top Modèles"><b class="fit">Ton<br>Top<br>Modèles</b><i>Claude 2026</i><small>Cartes à collectionner<br>N° 1 à 5</small><span class="sh"></span></button>
         <p class="hint">Touche le paquet pour l'ouvrir</p>
       </div>
     </div>
@@ -452,7 +453,7 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
   </div>
 </section>
 
-<section class="s" data-after="hour" data-c="lime" data-bg="side" data-dur="2600,7500" aria-label="Tes mots magiques">
+<section class="s" data-after="hour" data-c="pink" data-bg="side" data-dur="2600,7500" aria-label="Tes mots magiques">
   <div class="stack">
     <div class="x" data-in="0" data-out="1"><h2 class="t1 xl">Certains mots relancent tout.</h2><p class="p">Tu les connais par cœur.</p></div>
     <div class="x" data-in="1">
@@ -486,7 +487,7 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
 {
 const $ = (q, r = document) => r.querySelector(q);
 const $$ = (q, r = document) => [...r.querySelectorAll(q)];
-const W = {"year": 2026, "locale": "fr-FR", "t": {"screen": "Écran {i} sur {n}", "copied": "Résumé copié", "copy_blocked": "Copie bloquée par le navigateur", "file_edits": "{n} modifications de fichiers", "proj_sub": "{n} prompts sur {d} jours", "runs": "{n} lancements", "hour_cap_one": "{h} : {n} prompt", "hour_cap_other": "{h} : {n} prompts", "rank": "N° {r}", "card_aria": "Carte {name}, numéro {r}. Touche pour la retourner.", "card_first": "Première fois", "card_days": "Jours ensemble", "card_tok": "Tokens écrits", "card_share": "Part de l'année", "card_hint": "Touche la carte pour la retourner, puis à droite pour la suivante.", "card_hint_last": "Touche la carte pour la retourner."}, "hl": ["0h", "1h", "2h", "3h", "4h", "5h", "6h", "7h", "8h", "9h", "10h", "11h", "12h", "13h", "14h", "15h", "16h", "17h", "18h", "19h", "20h", "21h", "22h", "23h"], "langs": [["TypeScript", 1840], ["Markdown", 1210], ["Python", 980], ["CSS", 620], ["HTML", 540], ["JSON", 330], ["SQL", 210], ["YAML", 120], ["Shell", 80], ["Svelte", 64], ["Rust", 22], ["TOML", 14], ["SVG", 9]], "projects": [["atelier-site", 642, 58], ["budget_familial", 418, 21], ["recettes-app", 377, 44], ["notes-de-voyage", 190, 17], ["home_automation", 152, 26]], "skills": [["frontend-design", 58], ["brainstorming", 41], ["code-review", 33], ["writing-plans", 19], ["pdf", 12]], "hours": [22, 9, 3, 0, 0, 0, 1, 12, 48, 96, 120, 104, 70, 88, 130, 142, 128, 110, 150, 210, 286, 331, 240, 96], "cmds": [["git", 2104], ["npm", 1630], ["ls", 980], ["cd", 870], ["cat", 650], ["python", 610], ["grep", 540], ["node", 330], ["npx", 290], ["mkdir", 220], ["curl", 140], ["docker", 120], ["rm", 110], ["echo", 98], ["find", 80], ["sed", 76], ["pnpm", 60], ["uv", 44], ["head", 40], ["tail", 38], ["jq", 30], ["sqlite3", 22], ["make", 18], ["ffmpeg", 12]], "models": [{"f": "Sonnet", "v": "5.5", "g": ["#ffa8dc", "#ff7666"], "first": "29 sept.", "days": 61, "tok": "13,9 M", "pct": "36 %", "txt": "Ton binôme de la rentrée. Arrivé le 29 septembre, il a écrit plus d'un tiers de tout ce que Claude a produit pour toi."}, {"f": "Opus", "v": "5.5", "g": ["#d2f55a", "#62eadf"], "first": "23 sept.", "days": 40, "tok": "11,2 M", "pct": "29 %", "txt": "40 jours à tes côtés depuis le 23 septembre."}, {"f": "Sonnet", "v": "4.6", "g": ["#ffa8dc", "#ff7666"], "first": "5 janv.", "days": 112, "tok": "8,1 M", "pct": "21 %", "txt": "Celui du premier jour. Le 5 janvier, c'est lui qui a refait la page d'accueil de l'atelier."}, {"f": "Opus", "v": "4.8", "g": ["#d2f55a", "#62eadf"], "first": "2 mars", "days": 30, "tok": "3,6 M", "pct": "9 %", "txt": "30 jours à tes côtés depuis le 2 mars."}, {"f": "Haiku", "v": "4.5", "g": ["#62eadf", "#a396ff"], "first": "12 janv.", "days": 44, "tok": "1,6 M", "pct": "4 %", "txt": "44 jours à tes côtés depuis le 12 janvier."}], "summary": ["Mon Claude Wrapped 2026", "14 826 minutes avec Claude au travail", "4,8 milliards de tokens échangés", "Top projets : 1. atelier-site, 2. budget_familial, 3. recettes-app, 4. notes-de-voyage, 5. home_automation", "Top modèles : 1. Sonnet 5.5, 2. Opus 5.5, 3. Sonnet 4.6, 4. Opus 4.8, 5. Haiku 4.5", "Langage n°1 : TypeScript", "Statut : Accro aux skills", "https://github.com/Zawnia/claude-wrapped"]};
+const W = {"year": 2026, "locale": "fr-FR", "t": {"screen": "Écran {i} sur {n}", "copied": "Résumé copié", "copy_blocked": "Copie bloquée par le navigateur", "file_edits": "{n} modifications de fichiers", "proj_sub": "{n} prompts sur {d} jours", "runs": "{n} lancements", "hour_cap_one": "{h} : {n} prompt", "hour_cap_other": "{h} : {n} prompts", "rank": "N° {r}", "card_aria": "Carte {name}, numéro {r}. Touche pour la retourner.", "card_first": "Première fois", "card_days": "Jours ensemble", "card_tok": "Tokens écrits", "card_share": "Part de l'année", "card_hint": "Touche la carte pour la retourner, puis à droite pour la suivante.", "card_hint_last": "Touche la carte pour la retourner."}, "hl": ["0h", "1h", "2h", "3h", "4h", "5h", "6h", "7h", "8h", "9h", "10h", "11h", "12h", "13h", "14h", "15h", "16h", "17h", "18h", "19h", "20h", "21h", "22h", "23h"], "langs": [["TypeScript", 1840], ["Markdown", 1210], ["Python", 980], ["CSS", 620], ["HTML", 540]], "projects": [["atelier-site", 642, 58], ["budget_familial", 418, 21], ["recettes-app", 377, 44], ["notes-de-voyage", 190, 17], ["home_automation", 152, 26]], "skills": [["frontend-design", 58], ["brainstorming", 41], ["code-review", 33], ["writing-plans", 19], ["pdf", 12]], "hours": [22, 9, 3, 0, 0, 0, 1, 12, 48, 96, 120, 104, 70, 88, 130, 142, 128, 110, 150, 210, 286, 331, 240, 96], "models": [{"f": "Sonnet", "v": "5.5", "g": ["#ffa8dc", "#ff7666"], "first": "29 sept.", "days": 61, "tok": "13,9 M", "pct": "36 %", "txt": "Ton binôme de la rentrée. Arrivé le 29 septembre, il a écrit plus d'un tiers de tout ce que Claude a produit pour toi."}, {"f": "Opus", "v": "5.5", "g": ["#d2f55a", "#62eadf"], "first": "23 sept.", "days": 40, "tok": "11,2 M", "pct": "29 %", "txt": "40 jours à tes côtés depuis le 23 septembre."}, {"f": "Sonnet", "v": "4.6", "g": ["#ffa8dc", "#ff7666"], "first": "5 janv.", "days": 112, "tok": "8,1 M", "pct": "21 %", "txt": "Celui du premier jour. Le 5 janvier, c'est lui qui a refait la page d'accueil de l'atelier."}, {"f": "Opus", "v": "4.8", "g": ["#d2f55a", "#62eadf"], "first": "2 mars", "days": 30, "tok": "3,6 M", "pct": "9 %", "txt": "30 jours à tes côtés depuis le 2 mars."}, {"f": "Haiku", "v": "4.5", "g": ["#62eadf", "#a396ff"], "first": "12 janv.", "days": 44, "tok": "1,6 M", "pct": "4 %", "txt": "44 jours à tes côtés depuis le 12 janvier."}], "summary": ["Mon Claude Wrapped 2026", "14 826 minutes avec Claude au travail", "4,8 milliards de tokens échangés", "Top projets : 1. atelier-site, 2. budget_familial, 3. recettes-app, 4. notes-de-voyage, 5. home_automation", "Top modèles : 1. Sonnet 5.5, 2. Opus 5.5, 3. Sonnet 4.6, 4. Opus 4.8, 5. Haiku 4.5", "Langage n°1 : TypeScript", "Statut : Accro aux skills", "https://github.com/Zawnia/claude-wrapped"]};
 const nf = new Intl.NumberFormat(W.locale), pr = new Intl.PluralRules(W.locale);
 const fmt = n => nf.format(n);
 // interface text in the page's language; a key with _one/_other variants picks one from the count c
@@ -499,7 +500,7 @@ const set = (q, h) => { const e = $(q); if (e) e.innerHTML = h; };
 // custom slides sit after the slide named in data-after (reverse so several after one slide keep their order)
 for (const c of $$('section[data-after]').reverse()) { const ref = $(`section[data-id="${c.dataset.after}"]`); if (ref) ref.after(c); }
 
-const LANGS = W.langs, PROJ = W.projects, SKILLS = W.skills, HOURS = W.hours, CMDS = W.cmds, MODELS = W.models;
+const LANGS = W.langs, PROJ = W.projects, SKILLS = W.skills, HOURS = W.hours, MODELS = W.models;
 const PAL = ['#d2f55a', '#62eadf', '#ffa8dc', '#ff7666', '#b4a8ff', '#f3efe3', '#ffb05c'];
 const INK = ['#3a2bd0', '#1d1d1d', '#ff5a4c', '#2a8f86', '#6f5cff'];
 
@@ -514,28 +515,30 @@ set('#langs', LANGS.slice(0, 5).map(([n, v], k) => `<li style="--k:${k}"><span c
 set('#projs', PROJ.map(([n, v, d], k) => `<li style="--k:${k}"><span class="n">${k + 1}</span>${cover(n)}<span class="nm">${wb(n)}<small>${tr('proj_sub', {n: fmt(v), d})}</small></span></li>`).join(''));
 set('#skills', SKILLS.map(([n, v], k) => `<li style="--k:${k}"><span class="n">${k + 1}</span><span class="nm">${esc(n)}<small>${tr('runs', {n: fmt(v)})}</small></span></li>`).join(''));
 $$('[data-cover]').forEach(e => e.innerHTML = cover(e.dataset.cover));
-set('#ext', [10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(y => `<use href="#spk" y="${y}"/>`).join(''));
+$$('.ext').forEach(e => e.innerHTML = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(y => `<use href="#spk" y="${y}"/>`).join(''));
 set('#sp', PROJ.map(p => `<li>${wb(p[0])}</li>`).join(''));
 set('#sm', MODELS.map(m => `<li>${esc(m.f + ' ' + m.v)}</li>`).join(''));
 
 // language names around the title: fixed slots (x%, y%), most-used first into the roomy centre column, so names never collide
 const SLOTS = [[50, 19], [50, 69], [50, 31], [50, 81], [30, 25], [70, 25], [30, 75], [70, 75], [29, 37], [71, 37], [30, 63],
   [70, 63], [30, 13], [70, 13], [16, 19], [84, 19], [16, 69], [84, 69], [16, 31], [84, 31], [16, 81]];
-const lmax = Math.log(top + 1);
-set('#cloud', LANGS.slice(0, SLOTS.length).map(([n, v], k) => {
+// every .cloud[data-items] ([[word, weight], …], heaviest first) gets this layout, scaled to its own heaviest word
+const items = e => JSON.parse(e.dataset.items || '[]');
+$$('.cloud[data-items]').forEach(e => { const it = items(e), lmax = Math.log(Math.max(1, ...it.map(w => w[1])) + 1); e.innerHTML = it.slice(0, SLOTS.length).map(([n, v], k) => {
   const [x, y] = SLOTS[k], f = Math.log(v + 1) / lmax;
   return `<span class="${k < 5 ? 'hi' : ''}" style="left:${x}%;top:${y}%;--fs:clamp(13px,${(2.9 + f * 2.7).toFixed(2)}cqw,26px);--o:${(.35 + f * .6).toFixed(2)};--i:${k};--dur:${(5 + rnd() * 5).toFixed(1)}s;--dx:${(rnd() * 8 - 4).toFixed(1)}px;--dy:${(rnd() * 10 - 5).toFixed(1)}px;--rot:0deg">${esc(n)}</span>`;
-}).join(''));
+}).join(''); });
 
 const SPARKS = [[12, 20, 10], [80, 15, 13], [88, 44, 7], [8, 56, 8], [80, 74, 11], [20, 82, 6], [50, 10, 5], [58, 88, 7]];
-set('#flo', SPARKS.map(([x, y, s], k) => `<svg class="fs" viewBox="-50 -50 100 100" style="left:${x}%;top:${y}%;width:${s}cqw;height:${s}cqw;--dur:${(5 + rnd() * 4).toFixed(1)}s;--dx:${(rnd() * 24 - 12).toFixed(0)}px;--dy:${(rnd() * 30 - 15).toFixed(0)}px;--rot:${(rnd() * 120 - 60).toFixed(0)}deg"><use href="#spk" fill="${PAL[k % 5]}"/></svg>`).join(''));
+$$('.flo').forEach(e => e.innerHTML = SPARKS.map(([x, y, s], k) => `<svg class="fs" viewBox="-50 -50 100 100" style="left:${x}%;top:${y}%;width:${s}cqw;height:${s}cqw;--dur:${(5 + rnd() * 4).toFixed(1)}s;--dx:${(rnd() * 24 - 12).toFixed(0)}px;--dy:${(rnd() * 30 - 15).toFixed(0)}px;--rot:${(rnd() * 120 - 60).toFixed(0)}deg"><use href="#spk" fill="${PAL[k % 5]}"/></svg>`).join(''));
 
-set('#tiles', Array.from({length: 120}, () =>
+$$('.tiles').forEach(e => e.innerHTML = Array.from({length: 120}, () =>
   `<i style="--p:${PAL[Math.floor(rnd() * PAL.length)]};--q:${INK[Math.floor(rnd() * INK.length)]};--o:${(.18 + rnd() * .55).toFixed(2)};--d:${(rnd() * 1.6).toFixed(2)}s"></i>`).join(''));
 
-const maxC = CMDS.length ? Math.log(CMDS[0][1]) : 1;
-const tape = ([n, v], k) => `<div class="vhs${k % 7 === 5 ? ' lean' : ''}" style="--i:${k};--k:${PAL[k % PAL.length]};--h:${(58 + 42 * Math.log(v) / maxC).toFixed(1)}%"><span class="vn">${esc(n)}</span><span class="vk">${fmt(v)}</span></div>`;
-set('#tapes', [0, 1].map(r => `<div class="row">${CMDS.filter((_, k) => k % 2 === r).map((c, k) => tape(c, k * 2 + r)).join('')}</div>`).join(''));
+// every .shelf[data-items] ([[name, count], …]) becomes two rows of tapes, heights on a log scale of its biggest count
+const tape = maxC => ([n, v], k) => `<div class="vhs${k % 7 === 5 ? ' lean' : ''}" style="--i:${k};--k:${PAL[k % PAL.length]};--h:${(58 + 42 * Math.log(v) / maxC).toFixed(1)}%"><span class="vn">${esc(n)}</span><span class="vk">${fmt(v)}</span></div>`;
+$$('.shelf[data-items]').forEach(e => { const it = items(e), t = tape(Math.log(Math.max(2, ...it.map(c => c[1]))));
+  e.innerHTML = `<div class="rows">${[0, 1].map(r => `<div class="row">${it.filter((_, k) => k % 2 === r).map((c, k) => t(c, k * 2 + r)).join('')}</div>`).join('')}</div>`; });
 
 const hmax = Math.max(1, ...HOURS), hist = $('#hist'), hcap = $('#hcap');
 set('#hist', HOURS.map((v, h) => `<i class="${v === hmax ? 'pk' : ''}" style="--i:${h};--h:${(v / hmax * 100).toFixed(1)}%"></i>`).join(''));
@@ -562,7 +565,6 @@ deck?.insertAdjacentHTML('beforeend', MODELS.slice().reverse().map((m, j) => {
     <p class="hint">${tr(r > 1 ? 'card_hint' : 'card_hint_last')}</p>
   </div>`;
 }).join(''));
-deck?.addEventListener('click', e => { const c = e.target.closest('.card'); if (c) c.classList.toggle('flip'); });
 
 // pointer-driven tilt and sheen on the pack and the cards
 for (const el of $$('.tilt')) {
@@ -629,7 +631,7 @@ function type(e) {
   e._t = setInterval(() => { e.textContent = s.slice(0, ++k); if (k >= s.length) clearInterval(e._t); }, 30);
 }
 
-const S = $$('.s'), bg = $('#bg'), prog = $('#prog'), nextBtn = $('#next'), back = $('#back'), pauseBtn = $('#pause'), pos = $('#pos'), shelf = $('#shelf');
+const S = $$('.s'), bg = $('#bg'), prog = $('#prog'), nextBtn = $('#next'), back = $('#back'), pauseBtn = $('#pause'), pos = $('#pos');
 const durs = s => (s.dataset.dur || '5000').split(',').map(Number);
 let i = 0, st = 0, elapsed = 0, paused = false, held = false, started = false;
 
@@ -641,14 +643,11 @@ function apply() {
       e.classList.add('in');
       $$('[data-count]', e).forEach(count);
       $$('[data-type]', e).forEach(type);
+      $$('.shelf', e).forEach(sh => { sh.scrollLeft = 0; if (!RM) setTimeout(() => sh.scrollTo({left: sh.scrollWidth * .22, behavior: 'smooth'}), 1100); });
     } else if (!on) e.classList.remove('in');
     e.classList.toggle('out', st >= b);
   }
   s.dataset.step = st;
-  if (s.id === 'club' && st === 1 && shelf) {
-    shelf.scrollLeft = 0;
-    if (!RM) setTimeout(() => shelf.scrollTo({left: shelf.scrollWidth * .22, behavior: 'smooth'}), 1100);
-  }
   elapsed = 0;
   back.disabled = i === 0 && st === 0;
   nextBtn.hidden = i === S.length - 1;
@@ -694,7 +693,7 @@ function tick(now) {
 const stage = $('#stage');
 let p0 = null, holdT = 0;
 stage.addEventListener('pointerdown', e => {
-  if (e.target.closest('button,a,[data-nonav]')) return;
+  if (e.target.closest('button,a,[data-nonav],.shelf')) return;
   p0 = {x: e.clientX, y: e.clientY};
   holdT = setTimeout(() => { held = true; }, 300);
 });
@@ -712,34 +711,40 @@ stage.addEventListener('pointerup', e => {
 stage.addEventListener('pointercancel', () => { clearTimeout(holdT); p0 = null; held = false; });
 let wl = 0;
 stage.addEventListener('wheel', e => {
-  if (e.target.closest('#shelf')) return;
+  if (e.target.closest('.shelf')) return;
   const now = performance.now();
   if (now - wl < 800 || Math.abs(e.deltaY) < 25) return;
   wl = now; e.deltaY > 0 ? next() : prev();
 }, {passive: true});
 addEventListener('keydown', e => {
   const t = e.target;
-  if (t.closest && t.closest('#shelf') && /Arrow(Left|Right)/.test(e.key)) return;
+  if (t.closest && t.closest('.shelf') && /Arrow(Left|Right)/.test(e.key)) return;
   if (t.closest && t.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
   else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
   else if (e.key === 'p' || e.key === 'k') setPause(!paused);
 });
 
-// mouse drag scrolls the shelf; touch keeps native pan-x
-let sd = null;
-shelf?.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; sd = {x: e.clientX, l: shelf.scrollLeft}; shelf.setPointerCapture(e.pointerId); shelf.classList.add('drag'); });
-shelf?.addEventListener('pointermove', e => { if (sd) shelf.scrollLeft = sd.l - (e.clientX - sd.x); });
-const endDrag = () => { sd = null; shelf.classList.remove('drag'); };
-shelf?.addEventListener('pointerup', endDrag);
-shelf?.addEventListener('pointercancel', endDrag);
+// mouse drag scrolls a shelf; touch keeps native pan-x
+for (const shelf of $$('.shelf')) {
+  let sd = null;
+  shelf.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; sd = {x: e.clientX, l: shelf.scrollLeft}; shelf.setPointerCapture(e.pointerId); shelf.classList.add('drag'); });
+  shelf.addEventListener('pointermove', e => { if (sd) shelf.scrollLeft = sd.l - (e.clientX - sd.x); });
+  const endDrag = () => { sd = null; shelf.classList.remove('drag'); };
+  shelf.addEventListener('pointerup', endDrag);
+  shelf.addEventListener('pointercancel', endDrag);
+}
+// any card flips, any pack opens the next step, a [data-shelf] button scrolls the shelf of its own slide
+stage.addEventListener('click', e => {
+  const b = e.target.closest('[data-shelf]'), c = e.target.closest('.card');
+  if (b) { const sh = b.closest('.s')?.querySelector('.shelf'); sh?.scrollBy({left: b.dataset.shelf * sh.clientWidth * .6, behavior: 'smooth'}); }
+  else if (c) c.classList.toggle('flip');
+  else if (e.target.closest('.pack')) next();
+});
 
 nextBtn.addEventListener('click', next);
 back.addEventListener('click', prev);
 pauseBtn.addEventListener('click', () => setPause(!paused));
-$('#pack')?.addEventListener('click', next);
-$('#sl')?.addEventListener('click', () => shelf.scrollBy({left: -shelf.clientWidth * .6, behavior: 'smooth'}));
-$('#sr')?.addEventListener('click', () => shelf.scrollBy({left: shelf.clientWidth * .6, behavior: 'smooth'}));
 $('#again').addEventListener('click', () => go(0));
 const SUMMARY = W.summary.join('\n');
 const copyBtn = $('#copy'), copyLabel = copyBtn.textContent;

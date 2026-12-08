@@ -66,6 +66,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/build.py" "$W/facts.json" --lang en --list 
 python3 "${CLAUDE_SKILL_DIR}/scripts/build.py" "$W/facts.json" --lang en --story "$W/story.json" --custom "$W/custom.html" --out claude-wrapped-2026.html
 ```
 
+- **The build checks `custom.html` first.** It stops with the list of problems to fix, such as a missing `aria-label`, an unknown `data-after`, an id the template already uses or a network call. It warns when a slide would land after the summary or shares its neighbour's colour. `build.py --check "$W/custom.html"` runs the check alone.
 - **Serve it** over http (`python3 -m http.server`) rather than `file://`. Some preview browsers have no network on `file://`, so the Archivo font falls back.
 - **Look at it** with whatever browser tool you have: every custom slide and a few universal ones.
   - Check a phone size (375×812) and a desktop size.

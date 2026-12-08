@@ -32,6 +32,13 @@ python $B examples/fr/facts.json --lang fr --story examples/fr/story.json --cust
 python $B examples/en/facts.json --lang en --story examples/en/story.json --custom examples/en/custom.html --out docs/en/index.html
 ```
 
+Custom slides must pass the check before a PR. The build runs it too, and stops on any problem:
+
+```bash
+python $B --check examples/fr/custom.html
+python $B --check examples/en/custom.html
+```
+
 ## Where things live
 
 | Path | What to change there |

@@ -95,8 +95,11 @@ Words inside `.t1` that are joined by `&nbsp;` stay together, so « 311&nbsp;foi
 
 ## Checking
 
-1. Serve the page's folder over http: `python3 -m http.server 8765 --bind 127.0.0.1`.
-2. Open it in your browser tool at 375×812. Reload, then inject this helper:
+A slide's script cannot use the network: the page's Content-Security-Policy blocks every request except the web font, so no `fetch`, remote image or remote script.
+
+1. Run `python3 build.py --check custom.html` and fix everything it lists.
+2. Serve the page's folder over http: `python3 -m http.server 8765 --bind 127.0.0.1`.
+3. Open it in your browser tool at 375×812. Reload, then inject this helper:
 
 ```js
 window.k = key => dispatchEvent(new KeyboardEvent('keydown', {key}));
@@ -112,9 +115,9 @@ window.goTo = async (n, step = 0, wait = 1800) => {
 };
 ```
 
-3. For each slide, call `goTo(index, step)`, wait 1 s, then screenshot. A screenshot can show the previous frame; when in doubt, wait and take it again.
-4. Check that:
+4. For each slide, call `goTo(index, step)`, wait 1 s, then screenshot. A screenshot can show the previous frame; when in doubt, wait and take it again.
+5. Check that:
    - no text is cut off or overflows;
    - neighbouring slides have different colours;
    - the console shows no errors.
-5. Then do one pass at desktop size, stop the server and delete anything you created to serve it.
+6. Then do one pass at desktop size, stop the server and delete anything you created to serve it.
