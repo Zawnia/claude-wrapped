@@ -369,12 +369,14 @@ for k, v in story.items():  # story.json overrides any slot (values are HTML)
 proj5 = [[p["name"], p["prompts"], p["days"]] for p in PR[:5]]
 kv = lambda k, v: t("sum_kv", k=k, v=v)
 W = {"year": Y, "locale": L["locale"], "t": L["js"], "hl": [hr(x) for x in range(24)],
-     "langs": langs[:21], "projects": proj5, "skills": sk.most_common(5), "hours": H, "cmds": cmds, "models": cards,
+     "langs": langs[:5], "projects": proj5, "skills": sk.most_common(5), "hours": H, "models": cards,
      "summary": [t("sum_title", Y=Y), t("sum_minutes", n=fmt(m)), t("sum_tokens_big" if total >= 1e6 else "sum_tokens", n=big(total)),
                  kv(T["t_sum_projects"], ", ".join(f"{k + 1}. {p[0]}" for k, p in enumerate(proj5))),
                  kv(T["t_sum_models"], ", ".join(f"{k + 1}. {c['f']} {c['v']}" for k, c in enumerate(cards))),
                  kv(T["kp_label"], plain(T["kp_value"])), kv(T["t_sum_status"], plain(T["status"])), REPO]}
 T["data"] = json.dumps(W, ensure_ascii=False).replace("</", "<\\/")
+items = lambda x: esc(json.dumps(x, ensure_ascii=False))  # a data-items attribute
+T["cmds_json"], T["langs_json"] = items(cmds), items(langs[:21])
 
 if "--list" in args:
     for k, v in T.items():

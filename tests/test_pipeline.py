@@ -208,6 +208,25 @@ class Pipeline(unittest.TestCase):
             self.assertIn("Your magic words", r.stderr)
             self.assertFalse(os.path.exists(os.path.join(tmp, "page.html")))
 
+    def test_components_by_class(self):
+        extra = ('<section class="s" data-after="club" data-c="lime" data-bg="dim" data-dur="0" aria-label="Second shelf">'
+                 '<div class="x" data-in="0"><div class="shelf" tabindex="0" aria-label="Your tapes" data-items=\'[["git", 9], ["npm", 4]]\'></div>'
+                 '<div class="look"><button class="ic" type="button" data-shelf="-1" aria-label="Left">&lt;</button>'
+                 '<button class="ic" type="button" data-shelf="1" aria-label="Right">&gt;</button></div>'
+                 '<div class="cloud" aria-hidden="true" data-items=\'[["Rust", 3]]\'></div></div></section>\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            custom, page = os.path.join(tmp, "custom.html"), os.path.join(tmp, "page.html")
+            with open(custom, "w", encoding="utf-8") as fh:
+                fh.write(read(os.path.join(EXAMPLES, "en", "custom.html")) + extra)
+            r = run("build.py", os.path.join(EXAMPLES, "en", "facts.json"), "--lang", "en", "--custom", custom, "--out", page)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            html = read(page)
+            ids = re.findall(r'(?<![\w-])id="([^"]+)"', html)
+            self.assertEqual(len(ids), len(set(ids)), "duplicate ids")
+            self.assertTrue(re.search(r'<div class="shelf"[^>]*data-items="\[\[&quot;git&quot;', html), "the club's shelf reads data-items")
+            for i in ("shelf", "tapes", "cloud", "tiles", "flo", "ext"):
+                self.assertNotIn(i, ids, f'id="{i}" is still there')
+
     def test_languages_have_the_same_keys(self):
         d = os.path.join(ROOT, "skills", "claude-wrapped", "assets", "i18n")
         keys = lambda x: {k + "." + s for k, v in x.items() for s in (keys(v) if isinstance(v, dict) else [""])}
