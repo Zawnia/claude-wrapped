@@ -380,6 +380,35 @@ class Pipeline(unittest.TestCase):
             self.assertIn("Your magic words", r.stderr)
             self.assertFalse(os.path.exists(os.path.join(tmp, "page.html")))
 
+    def test_check_warns_on_hidden_components(self):
+        # a kit component plays when the .x[data-in] it carries or sits in enters; outside one it stays blank
+        g = lambda extra: self.GOOD.format(extra=extra)
+        for name, extra, hidden in (
+                ("bare dots", '<div class="dots" data-pct="94"></div>', "dots"),
+                ("dots with data-in", '<div class="x dots" data-in="0" data-pct="94"></div>', None),
+                ("receipt inside a step", "<div class=\"x\" data-in=\"0\"><img src=\"data:,\" alt=\"\"><div class=\"receipt\" data-items='[[\"a\", 1]]'></div></div>", None),
+                ("gauge after a closed step", '<div class="x" data-in="0"><p class="p">a</p></div><div class="gauge" data-value="1"></div>', "gauge"),
+                ("bare scratch", '<button class="scratch" type="button" aria-label="Scratch"><b>1</b></button>', "scratch"),
+                ("marquee runs on its own", '<div class="marquee" data-word="go"></div>', None)):
+            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+                r = self.check(tmp, g(extra))
+                self.assertEqual(r.returncode, 0, r.stderr)
+                if hidden:
+                    self.assertIn(f"Your magic words: .{hidden} has no data-in", r.stderr)
+                else:
+                    self.assertNotIn("has no data-in", r.stderr)
+
+    def test_component_snippets_play(self):
+        # the agent copies these snippets: each must show once its step starts
+        doc = read(os.path.join(ROOT, "skills", "claude-wrapped", "references", "slides.md"))
+        blocks = [b for b in re.findall(r"```html\n(.*?)```", doc, re.S) if "<section" not in b]
+        text = "".join(f'<section class="s" data-after="hour" data-c="pink" data-dur="0" aria-label="snippet {n}">{b}</section>\n'
+                       for n, b in enumerate(blocks, 1))
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.check(tmp, text)
+        self.assertGreater(len(blocks), 20)
+        self.assertNotIn("has no data-in", r.stderr)
+
     def test_components_by_class(self):
         extra = ('<section class="s" data-after="club" data-c="lime" data-bg="dim" data-dur="0" aria-label="Second shelf">'
                  '<div class="x" data-in="0"><div class="shelf" tabindex="0" aria-label="Your tapes" data-items=\'[["git", 9], ["npm", 4]]\'></div>'

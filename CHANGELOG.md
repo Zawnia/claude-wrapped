@@ -24,7 +24,7 @@ All notable changes to this project are documented here. The format follows [Kee
   - A gallery of example slides in `skills/claude-wrapped/gallery/`, one file each, indexed by fact shape.
   - A showroom that plays every gallery example: [zawnia.github.io/claude-wrapped/gallery](https://zawnia.github.io/claude-wrapped/gallery/).
   - `{{by_day_json}}` and `{{week_hours_json}}` slots, for the year grid and the heatmap.
-  - The check knows what each component's `data-items` must hold, and names the expected shape when it is wrong.
+  - The check knows what each component's `data-items` must hold, and names the expected shape when it is wrong. It warns when a component sits outside a step and would stay hidden.
 
 ### Changed
 

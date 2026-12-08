@@ -65,12 +65,16 @@ SHAPES = {"vs": (two, "exactly two [label, number >= 0] pairs"), "metro": (dated
           "yeargrid": (numbers, "[number, …]"), "heat": (grid, "7 rows of 24 numbers")}
 PAIRS = (pairs, "[[label, number], …]")
 MARKS = (marks, '[["glow" or "dark" or "dot", "YYYY-MM-DD", "YYYY-MM-DD", label], …]')
+# components that play when the .x[data-in] they carry or sit in enters, and stay blank outside one
+GATED = ("receipt", "vs", "flap", "scratch", "yeargrid", "heat", "clock", "metro", "gauge", "dots")
+VOID = {"area", "br", "col", "embed", "hr", "img", "input", "source", "track", "wbr"}
 
 
 class Tags(HTMLParser):
     def __init__(self):
         super().__init__()
         self.attrs, self.ids, self.tags, self.code, self.items, self.script = None, [], set(), [], [], False
+        self.open, self.hidden = [], []  # open: (tag, has data-in) of each open element
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -80,14 +84,23 @@ class Tags(HTMLParser):
         self.code += [v for k, v in attrs if k.startswith("on") and v]
         if a.get("id"):
             self.ids.append(a["id"])
-        shape = next((SHAPES[c] for c in (a.get("class") or "").split() if c in SHAPES), PAIRS)
+        classes = (a.get("class") or "").split()
+        shape = next((SHAPES[c] for c in classes if c in SHAPES), PAIRS)
         for attr, (ok, desc) in (("data-items", shape), ("data-marks", MARKS)):
             v = a[attr] or "" if attr in a else None
             if v is not None and "{{" not in v and not ok(load(v)):
                 self.items.append((attr, v, desc))
+        if "data-in" not in a and not any(i for _, i in self.open):
+            self.hidden += [c for c in classes if c in GATED]
+        if tag not in VOID:
+            self.open.append((tag, "data-in" in a))
 
     def handle_endtag(self, tag):
         self.script = self.script and tag != "script"
+        for k in range(len(self.open) - 1, -1, -1):  # close up to the matching tag; a stray end tag closes nothing
+            if self.open[k][0] == tag:
+                del self.open[k:]
+                break
 
     def handle_data(self, data):
         if self.script:
@@ -135,6 +148,8 @@ def check(text, known, taken):
             say(f"<{tg}> is not allowed")
         for attr, v, desc in p.items:
             say(f"{attr}={v[:40]!r} is not JSON {desc}; put the JSON in single quotes")
+        for c in p.hidden:
+            warnings.append(f"{who}: .{c} has no data-in on it or around it, so it stays hidden; give it or its parent class x and a data-in")
         for m in URL.findall(chunk) + API.findall("\n".join(p.code)):
             say(f"{m.strip()!r}: a slide may not use the network")
     return errors, warnings

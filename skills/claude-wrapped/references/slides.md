@@ -114,6 +114,8 @@ Name your fact's shape, then take the component and the composition on its row.
 
 ## Components
 
+A component plays when its step starts: give it `class="x"` and a `data-in`, as in the snippets below, or put it inside a `.x[data-in]`. Outside one it stays hidden, and the check warns.
+
 ### Counting number
 
 A counting number, with a label that changes on the way (optional):
@@ -252,7 +254,7 @@ A `.card`, a `.pack` and a `.scratch` must be `<button>`s: that is what makes th
 A breakdown with a total. It prints out of a slot, one line at a time, and adds up the total at the bottom.
 
 ```html
-<div class="receipt" data-items='[["Opus 5.5", 1307.21], ["Sonnet 5.5", 812.78], ["Haiku 4.5", 30.4]]' data-cur="USD" data-total="Total"></div>
+<div class="x receipt" data-in="0" data-items='[["Opus 5.5", 1307.21], ["Sonnet 5.5", 812.78], ["Haiku 4.5", 30.4]]' data-cur="USD" data-total="Total"></div>
 ```
 
 - `data-items`: `[[label, amount], …]`, in the order to print. Up to 8 lines fit at 375×812.
@@ -279,11 +281,11 @@ Two numbers face to face: the screen splits in two, the bars race up and the num
 One word or a short name. Its letters spin like an airport departures board, then land one after the other.
 
 ```html
-<p class="flap">page</p>
+<p class="x flap" data-in="0">page</p>
 ```
 
 - The text is the word, 12 characters at most. It shows in capitals; screen readers read the word as written.
-- The letters spin when the step of the `.x` around it starts.
+- The letters spin when its step starts.
 - With reduced motion, the word shows at once.
 
 ### Scratch card
@@ -291,7 +293,7 @@ One word or a short name. Its letters spin like an airport departures board, the
 A surprise number under a foil. A finger or the mouse scratches the foil off. A tap, Enter, or clearing half of the foil reveals the whole card.
 
 ```html
-<button class="scratch" type="button" aria-label="Scratch to reveal the number"><b>1,390</b><small>failed tool calls</small></button>
+<button class="x scratch" data-in="0" type="button" aria-label="Scratch to reveal the number"><b>1,390</b><small>failed tool calls</small></button>
 ```
 
 - `<b>`: the number, already formatted. `<small>`: what it counts.
@@ -318,7 +320,7 @@ Every day of the year as a cell, Monday to Sunday down each column, lit by how m
 The week as a calendar's week view: a column per day, a row per hour, hotter where the user prompts more. The hottest hour pulses.
 
 ```html
-<div class="heat" data-items="{{week_hours_json}}" role="img" aria-label="…"></div>
+<div class="x heat" data-in="0" data-items="{{week_hours_json}}" role="img" aria-label="…"></div>
 ```
 
 - `data-items`: 7 rows of 24 numbers, Monday first, midnight first. `{{week_hours_json}}` gives the user's own.
@@ -342,7 +344,7 @@ A time of day on a clock face. The hands spin, then settle on the time.
 The year as a metro line, top to bottom, with a station for each thing on the day it happened: projects, firsts, launches.
 
 ```html
-<div class="metro" data-items='[["studio-site", "2026-01-05"], ["recipe-app", "2026-04-22"]]' role="img" aria-label="…"></div>
+<div class="x metro" data-in="0" data-items='[["studio-site", "2026-01-05"], ["recipe-app", "2026-04-22"]]' role="img" aria-label="…"></div>
 ```
 
 - `data-items`: `[[name, "YYYY-MM-DD"], …]`, in any order; the stations are sorted by date. Dates that don't exist or fall outside the year are left out.
@@ -356,7 +358,7 @@ The year as a metro line, top to bottom, with a station for each thing on the da
 A value on a half dial cut into named ranges. The needle swings past the value and settles on it; the name of its range shows under the number.
 
 ```html
-<div class="gauge" data-value="1.44" data-min="1" data-max="3" data-items='[["one at a time", 1.2], ["side by side", 2], ["orchestra", 3]]' role="img" aria-label="…"><b>1.4</b></div>
+<div class="x gauge" data-in="0" data-value="1.44" data-min="1" data-max="3" data-items='[["one at a time", 1.2], ["side by side", 2], ["orchestra", 3]]' role="img" aria-label="…"><b>1.4</b></div>
 ```
 
 - `data-value`, `data-min`, `data-max`: numbers; the dial runs from min to max.
@@ -370,7 +372,7 @@ A value on a half dial cut into named ranges. The needle swings past the value a
 A share as 100 dots: the first N light up, the rest stay faint.
 
 ```html
-<div class="dots" data-pct="94" role="img" aria-label="…"></div>
+<div class="x dots" data-in="0" data-pct="94" role="img" aria-label="…"></div>
 ```
 
 - `data-pct`: the share, 0 to 100; it is rounded to a whole dot.
