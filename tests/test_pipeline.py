@@ -280,6 +280,17 @@ class Pipeline(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(read(page).count('data-items="[]"'), 2)
 
+    def test_kit_classes_exist(self):
+        skill = os.path.join(ROOT, "skills", "claude-wrapped")
+        tpl, docs = read(os.path.join(skill, "assets", "template.html")), read(os.path.join(skill, "references", "slides.md"))
+        gallery = os.path.join(skill, "gallery")
+        html = "".join(re.findall(r"```html\n(.*?)```", docs, re.S))
+        if os.path.isdir(gallery):
+            html += "".join(read(os.path.join(gallery, f)) for f in sorted(os.listdir(gallery)) if f.endswith(".html"))
+        used = {c for v in re.findall(r'class="([^"]*)"', html) if "{{" not in v for c in v.split()}
+        missing = sorted(c for c in used if not re.search(r"\." + re.escape(c) + r"(?![\w-])", tpl))
+        self.assertEqual(missing, [], "classes used in slides.md or the gallery that the template doesn't have")
+
     def test_check_needs_a_file(self):
         r = run("build.py", "--check")
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)

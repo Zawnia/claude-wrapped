@@ -2,6 +2,8 @@
 
 One slide is one `<section class="s">` in `custom.html`. `build.py` inserts the file into the page. The engine then moves each section right after the universal slide named in its `data-after`. Slots such as `{{year}}`, and any other slot shown by `--list`, also work in `custom.html`.
 
+You write HTML and data only. Every component below is already in the engine: pick the one that fits your fact's shape and give it its data. Don't write JavaScript for a component.
+
 ## Skeleton
 
 ```html
@@ -46,9 +48,57 @@ One slide is one `<section class="s">` in `custom.html`. `build.py` inserts the 
 
 Words inside `.t1` that are joined by `&nbsp;` stay together, so « 311&nbsp;fois » never breaks.
 
+## Motions
+
+A motion is a class next to `.x`. It plays when the element's step starts, or when it leaves for `zoom`. With reduced motion on, every motion jumps to its end state.
+
+**burst**: sparks fly out of the element as it lands. It also plays when the element sits inside an entering `.x`.
+
+```html
+<p class="x big burst" data-in="1">486</p>
+```
+
+**draw**: the strokes of an inline SVG draw themselves.
+
+```html
+<svg class="x draw" data-in="0" viewBox="0 0 100 40" aria-hidden="true"><path d="M2 30 Q 50 0 98 30" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+```
+
+**slam**: lands like a rubber stamp, slightly tilted.
+
+```html
+<p class="x t1 huge slam" data-in="1">Shipped.</p>
+```
+
+**deal**: slides in from the right like a dealt card, and leaves to the left at its `data-out`. Use one per step for a set of cards.
+
+```html
+<div class="x deal" data-in="1" data-out="2">…first card…</div>
+<div class="x deal" data-in="2">…second card…</div>
+```
+
+**zoom**: rushes through the screen when its step ends. Give it a `data-out`.
+
+```html
+<div class="x zoom" data-in="0" data-out="1"><p class="t1 huge">3</p></div>
+```
+
+## Pick by fact shape
+
+Name your fact's shape, then take the component and the composition on its row.
+
+| Shape | Components | Composition | Gallery example |
+|---|---|---|---|
+| A big number | counting number, 2×2 grid | full-screen word or number | |
+| A ranking | ranking | question then answer | |
+| A prompt or a command | typing terminal | question then answer | |
+| A name: project, file | generated cover | full-screen word or number | |
+
 ## Components
 
-**Counting number**, with a label that changes on the way (optional):
+### Counting number
+
+A counting number, with a label that changes on the way (optional):
 
 ```html
 <p class="x lbl" data-in="0" id="pq-lab">Une fois</p>
@@ -59,7 +109,9 @@ Words inside `.t1` that are joined by `&nbsp;` stay together, so « 311&nbsp;foi
 - The span's initial text is the final value, already formatted. It is what shows without JavaScript and what `fit` measures.
 - `id`s must be unique across the whole page, so prefix them.
 
-**Ranking**, 3 to 5 rows, with optional proportion bars:
+### Ranking
+
+3 to 5 rows, with optional proportion bars:
 
 ```html
 <h2 class="x t2" data-in="0">Tes mots magiques</h2>
@@ -71,14 +123,18 @@ Words inside `.t1` that are joined by `&nbsp;` stay together, so « 311&nbsp;foi
 
 `--k` sets the order of appearance and `--w` the bar width (value ÷ max).
 
-**Typing terminal** that types a prompt. Read the prompt first: no secret, no client, colleague or private name.
+### Typing terminal
+
+It types a prompt. Read the prompt first: no secret, no client, colleague or private name.
 
 ```html
 <div class="term"><div class="tb"><i></i><i></i><i></i><span>my-project</span></div>
   <p><span class="pr">&gt;</span> <span data-type="on en est où ?"></span><span class="caret"></span></p></div>
 ```
 
-**2×2 grid** of numbers:
+### 2×2 grid
+
+Four numbers:
 
 ```html
 <div class="x g4" data-in="0">
@@ -87,9 +143,17 @@ Words inside `.t1` that are joined by `&nbsp;` stay together, so « 311&nbsp;foi
 </div>
 ```
 
-**Generated cover** for a name (project, file): `<div class="x cvbig" data-in="0" data-cover="styles.css"></div>`. The pattern and colours come from a hash of the name.
+### Generated cover
 
-**Script.** A `<script>` inside the section is allowed to generate content, for example 12 monthly bars.
+A cover for a name (project, file): `<div class="x cvbig" data-in="0" data-cover="styles.css"></div>`. The pattern and colours come from a hash of the name.
+
+## Compositions
+
+**Question then answer.** A question at step 0, the answer at step 1, piled in a `.stack`: see the skeleton above.
+
+## Script
+
+A `<script>` inside the section is allowed to generate content, for example 12 monthly bars.
 - It runs before the engine and must only touch its own section.
 - For bars, reuse `.hist` with `<i style="--i:k;--h:NN%">` children. Don't use `id="hist"`: it is taken.
 
