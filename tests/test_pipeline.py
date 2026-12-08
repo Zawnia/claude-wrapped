@@ -4,6 +4,9 @@ import json, os, re, subprocess, sys, tempfile, unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "skills", "claude-wrapped", "scripts")
 EXAMPLES = os.path.join(ROOT, "examples")
+CSP = ("""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; """
+       """style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; """
+       """base-uri 'none'; form-action 'none'">""")
 
 
 def read(path):
@@ -106,6 +109,7 @@ class Pipeline(unittest.TestCase):
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertNotIn("same colour", r.stderr)
                 html = read(page)
+                self.assertIn(CSP, html.splitlines()[4])  # before the font links, so it covers them
                 self.assertNotIn("{{", html)
                 self.assertEqual(len(re.findall(r'<section class="s"', html)), 26)
                 self.assertIn('data-id="cost"', html)
