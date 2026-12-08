@@ -22,5 +22,7 @@ Browse them all in the [showroom](https://zawnia.github.io/claude-wrapped/galler
 | A journey | [Your year as a metro line](metro-projects.html) | metro | question then answer |
 | A ratio or score | [How many sessions you ran at once](gauge-parallel.html) | gauge | question then answer |
 | A share | [How much of your input came from the cache](dots-cache.html) | dots | question then answer |
-| A count to celebrate | [How many times you committed](badge-commits.html) | badge, slam, burst | question then answer |
-| A word said over and over | [Your favourite prompt](marquee-continue.html) | marquee | full-screen |
+| A threshold crossed | [How many times you committed](badge-commits.html) | badge, slam, burst | question then answer |
+| A word repeated N times | [Your favourite prompt](marquee-continue.html) | marquee | full-screen |
+| A top 3 | [Your three busiest days](countdown-big-days.html) | zoom, burst | countdown |
+| A set to collect | [Your subagents, as cards](collection-agents.html) | card, deal | collection |

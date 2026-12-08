@@ -103,8 +103,10 @@ Name your fact's shape, then take the component and the composition on its row.
 | A journey: things in the order they happened | metro line | question then answer | [metro-projects](../gallery/metro-projects.html) |
 | A ratio or score, with named ranges | gauge | question then answer | [gauge-parallel](../gallery/gauge-parallel.html) |
 | A share: N in 100 | 100 dots | question then answer | [dots-cache](../gallery/dots-cache.html) |
-| A count to celebrate: commits, merged PRs, a milestone | badge | question then answer | [badge-commits](../gallery/badge-commits.html) |
-| A word said over and over | marquee | full-screen word or number | [marquee-continue](../gallery/marquee-continue.html) |
+| A threshold crossed: 400 commits, 100 merged PRs | badge | question then answer | [badge-commits](../gallery/badge-commits.html) |
+| A word repeated N times | marquee | full-screen word or number | [marquee-continue](../gallery/marquee-continue.html) |
+| A top 3: days, files, projects | big number per step | countdown | [countdown-big-days](../gallery/countdown-big-days.html) |
+| A set to collect: agents, models, tools | cards | collection | [collection-agents](../gallery/collection-agents.html) |
 
 ## Components
 
@@ -315,7 +317,74 @@ A decorative background: the word runs in three slanted bands, in turn left and 
 
 ## Compositions
 
-**Question then answer.** A question at step 0, the answer at step 1, piled in a `.stack`: see the skeleton above.
+A composition is how a slide unfolds over its steps. The table above gives one for each shape, and each has an example in the gallery.
+
+**Question then answer.** A question at step 0, the answer at step 1, piled in a `.stack`: the answer lands better after a guess. Example: [dots-cache](../gallery/dots-cache.html).
+
+```html
+<div class="stack">
+  <div class="x" data-in="0" data-out="1"><h2 class="t1 xl">How much of it was new?</h2><p class="p">Every token Claude read this year, out of 100.</p></div>
+  <div class="x" data-in="1">…the component, then one line that says the number…</div>
+</div>
+```
+
+**Countdown.** No. 3, No. 2, then No. 1, one step each in a `.stack`. `zoom` rushes each step out through the screen and `burst` crowns No. 1. Example: [countdown-big-days](../gallery/countdown-big-days.html).
+
+```html
+<h2 class="x t1 xl" data-in="0">Your busiest days</h2>
+<div class="stack">
+  <div class="x zoom" data-in="0" data-out="1"><p class="lbl">No. 3</p><p class="big" data-count="58" data-ms="900">58</p><p class="p">prompts on <b>April 12</b></p></div>
+  <div class="x zoom" data-in="1" data-out="2">…No. 2…</div>
+  <div class="x burst" data-in="2">…No. 1…</div>
+</div>
+```
+
+**Versus.** Both sides in one step: a headline that names the winner, the `vs` bars, then one line with the gap. Example: [versus-sundays](../gallery/versus-sundays.html).
+
+```html
+<h2 class="x t1 xl" data-in="0">Sunday is your Monday.</h2>
+<div class="x vs" data-in="0" style="--d:.4s" data-items='[["Sundays", 623], ["Mondays", 311]]'></div>
+<p class="x p" data-in="0" style="--d:2.6s">Twice as many prompts on Sundays as on Mondays.</p>
+```
+
+**Reveal.** A teaser at step 0, then the answer hidden until it lands: a split-flap board that spins, or a scratch card. Examples: [splitflap-top-word](../gallery/splitflap-top-word.html), [scratch-tool-errors](../gallery/scratch-tool-errors.html).
+
+```html
+<div class="stack">
+  <div class="x" data-in="0" data-out="1"><h2 class="t1 xl">One word came back more than any other.</h2></div>
+  <div class="x" data-in="1"><p class="lbl">Your word of the year</p><p class="flap">page</p><p class="p">You typed it <b>412</b> times.</p></div>
+</div>
+```
+
+**Collection.** One card per step, dealt in with `deal`; a tap flips the card to its back. Steps that wait for a tap get `0` in `data-dur`. Example: [collection-agents](../gallery/collection-agents.html).
+
+```html
+<div class="stack">
+  <div class="x deal" data-in="0" data-out="1">
+    <p class="lbl">Subagent No. 3</p>
+    <button class="card tilt" type="button" data-nonav aria-label="Plan card, subagent number 3: 26 runs. Tap to flip it." style="--g1:var(--a);--g2:var(--c3)"><span class="in3">
+      <span class="face"><span class="vert">Subagents 2026</span><span class="cbody">
+        <span class="por">PL</span><span class="cn fit">Plan</span>
+        <span class="cs"><span>Runs<b>26</b></span><span>Share<b>12%</b></span><span>All subagents<b>210 runs</b></span><span>Rank<b>3 of 3</b></span></span>
+      </span></span>
+      <span class="face back"><span class="no">No. 3</span><span class="bt">Your architect: 26 times you asked for a plan first.</span></span>
+    </span></button>
+    <p class="hint">Tap the card to flip it, then the right side for the next one.</p>
+  </div>
+  <div class="x deal" data-in="1">…the next card…</div>
+</div>
+```
+
+- `--g1` colours the name and the portrait, `--g2` the portrait's other half: use theme colours.
+- `.cs` holds two or four stats, each a label then a `<b>` value.
+
+**Full-screen word or number.** One step, no question: a label, then the word, the number or a component that fills the screen, then one line. Examples: [clock-latest-night](../gallery/clock-latest-night.html), [marquee-continue](../gallery/marquee-continue.html), [yeargrid-streak](../gallery/yeargrid-streak.html).
+
+```html
+<p class="x lbl" data-in="0">Your latest night</p>
+<div class="x clock" data-in="0" style="--d:.3s" data-time="02:47"><b>2:47&nbsp;AM</b></div>
+<p class="x p" data-in="0" style="--d:2.6s">September 21, still on family_budget.</p>
+```
 
 ## Script
 

@@ -319,6 +319,17 @@ class Pipeline(unittest.TestCase):
         missing = sorted(c for c in used if not re.search(r"\." + re.escape(c) + r"(?![\w-])", tpl))
         self.assertEqual(missing, [], "classes used in slides.md or the gallery that the template doesn't have")
 
+    def test_gallery_covers_the_kit(self):
+        gallery = os.path.join(ROOT, "skills", "claude-wrapped", "gallery")
+        heads = [re.match(r"<!--(.*?)-->", read(os.path.join(gallery, f)), re.S).group(1)
+                 for f in sorted(os.listdir(gallery)) if f.endswith(".html")]
+        field = lambda key: {v.strip() for h in heads for line in h.splitlines() if line.startswith(key + ":")
+                             for v in line[len(key) + 1:].split(",")}
+        kit = {"receipt", "vs", "flap", "scratch", "yeargrid", "heat", "clock", "metro", "gauge", "dots", "badge", "marquee"}
+        compositions = {"question-answer", "versus", "reveal", "full-screen", "countdown", "collection"}
+        self.assertEqual(sorted(kit - field("components")), [], "components with no gallery example")
+        self.assertEqual(sorted(compositions - field("composition")), [], "compositions with no gallery example")
+
     def test_kit_vars_do_not_shadow_the_theme(self):
         # an inline --f on an element would replace the page font for everything inside it
         tpl = read(os.path.join(ROOT, "skills", "claude-wrapped", "assets", "template.html"))
