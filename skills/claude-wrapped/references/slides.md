@@ -103,6 +103,8 @@ Name your fact's shape, then take the component and the composition on its row.
 | A journey: things in the order they happened | metro line | question then answer | [metro-projects](../gallery/metro-projects.html) |
 | A ratio or score, with named ranges | gauge | question then answer | [gauge-parallel](../gallery/gauge-parallel.html) |
 | A share: N in 100 | 100 dots | question then answer | [dots-cache](../gallery/dots-cache.html) |
+| A count to celebrate: commits, merged PRs, a milestone | badge | question then answer | [badge-commits](../gallery/badge-commits.html) |
+| A word said over and over | marquee | full-screen word or number | [marquee-continue](../gallery/marquee-continue.html) |
 
 ## Components
 
@@ -286,6 +288,30 @@ A share as 100 dots: the first N light up, the rest stay faint.
 - `data-pct`: the share, 0 to 100; it is rounded to a whole dot.
 - Say the share in the text too: « 94 in 100 » reads faster than a count of dots.
 - With reduced motion, the dots are lit from the start.
+
+### Badge
+
+A round sticker with a scalloped edge, in the slide's colour, slightly tilted: for a count worth celebrating. Give it `slam` and `burst` to stamp it on with sparks.
+
+```html
+<div class="x badge slam burst" data-in="1"><b>486</b><span>commits</span></div>
+```
+
+- `<b>`: the number, four characters at most. `<span>`: what it counts, one or two words.
+- Its text is its alternative: screen readers read « 486 commits ».
+
+### Marquee
+
+A decorative background: the word runs in three slanted bands, in turn left and right, behind the slide's text.
+
+```html
+<div class="marquee" data-word="continue"></div>
+```
+
+- `data-word`: one word or a short phrase, in the language the person typed it in.
+- It is hidden from screen readers, so the slide's own text must say the word and its count.
+- Put it first in the section, before the `.x` elements; it fills the whole slide behind them.
+- With reduced motion, the bands stand still.
 
 ## Compositions
 
