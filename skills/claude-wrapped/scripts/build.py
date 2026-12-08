@@ -3,6 +3,7 @@
 usage: python build.py facts.json --out wrapped.html [--lang fr|en] [--story story.json] [--custom custom.html]
        python build.py facts.json --list [--lang fr|en] [--story story.json]   # print every text slot and its value
        python build.py --check custom.html [more.html …]   # lint custom slides (a build with --custom does it too)
+       python build.py facts.json --lang en --gallery GALLERY_DIR --out page.html   # the showroom: every example, no universal slide
 """
 import html, json, os, re, sys
 from collections import Counter
@@ -23,9 +24,10 @@ THEMES = {"lime", "violet", "coral", "cyan", "pink", "warm"}
 NO_TAGS = {"iframe", "object", "embed", "link", "meta", "base", "form"}
 # the page holds prompts: a custom slide may not reach the network (the CSP blocks it too).
 # A URL follows a scheme, a quote, = or ( (src, href, url(), fetch('//…')); the SVG namespace is a name, not a request.
-URL = re.compile(r"""(?:https?:|(?<=[="'(`]))//(?!www\.w3\.org/)[A-Za-z0-9.-]+\.[A-Za-z]{2,}""")
-API = re.compile(r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|\bimport\s*\(|\beval\s*\(|new\s+Function"
-                 r"|window\.open")  # searched in scripts and on* handlers only: slide text may name them
+URL = re.compile(r"""(?:https?:|(?<=[="'(`]))//(?!www\.w3\.org/)(?:[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\d{1,3}(?:\.\d{1,3}){3}"""
+                 r"""|localhost\b|\[[0-9A-Fa-f:.]+\])""")
+API = re.compile(r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection|\bimport\s*\(|\beval\s*\("
+                 r"|new\s+Function|window\.open")  # searched in scripts and on* handlers only: slide text may name them
 SECTION = re.compile(r"<section\b.*?</section>", re.S | re.I)
 uncomment = lambda text: re.sub(r"<!--.*?-->", "", text, flags=re.S)
 
@@ -34,20 +36,45 @@ def no_constant(c):
     raise ValueError(c)  # NaN and Infinity: Python reads them, the page's JSON.parse doesn't
 
 
-def pairs(v):
-    """True when v is what the engine reads from data-items: JSON [[label, number], …]."""
+def load(v):
+    """The parsed JSON of an attribute, or None."""
     try:
-        x = json.loads(v or "", parse_constant=no_constant)
+        return json.loads(v or "", parse_constant=no_constant)
+    except ValueError:
+        return None
+
+
+def day(s):
+    try:
+        return isinstance(s, str) and bool(date.fromisoformat(s))
     except ValueError:
         return False
-    return isinstance(x, list) and all(isinstance(p, list) and len(p) == 2 and isinstance(p[0], str)
-                                       and type(p[1]) in (int, float) for p in x)
+
+
+num = lambda x: type(x) in (int, float)
+listof = lambda x, ok: isinstance(x, list) and all(ok(e) for e in x)
+pairs = lambda x: listof(x, lambda p: isinstance(p, list) and len(p) == 2 and isinstance(p[0], str) and num(p[1]))
+two = lambda x: pairs(x) and len(x) == 2 and min(p[1] for p in x) >= 0
+dated = lambda x: listof(x, lambda p: isinstance(p, list) and len(p) == 2 and isinstance(p[0], str) and day(p[1]))
+numbers = lambda x: listof(x, num)
+grid = lambda x: isinstance(x, list) and len(x) == 7 and all(listof(r, num) and len(r) == 24 for r in x)
+marks = lambda x: listof(x, lambda m: isinstance(m, list) and len(m) == 4 and m[0] in ("glow", "dark", "dot")
+                         and day(m[1]) and day(m[2]) and isinstance(m[3], str))
+# what each component reads from data-items; any other element reads [[label, number], …]
+SHAPES = {"vs": (two, "exactly two [label, number >= 0] pairs"), "metro": (dated, '[[name, "YYYY-MM-DD"], …]'),
+          "yeargrid": (numbers, "[number, …]"), "heat": (grid, "7 rows of 24 numbers")}
+PAIRS = (pairs, "[[label, number], …]")
+MARKS = (marks, '[["glow" or "dark" or "dot", "YYYY-MM-DD", "YYYY-MM-DD", label], …]')
+# components that play when the .x[data-in] they carry or sit in enters, and stay blank outside one
+GATED = ("receipt", "vs", "flap", "scratch", "yeargrid", "heat", "clock", "metro", "gauge", "dots")
+VOID = {"area", "br", "col", "embed", "hr", "img", "input", "source", "track", "wbr"}
 
 
 class Tags(HTMLParser):
     def __init__(self):
         super().__init__()
         self.attrs, self.ids, self.tags, self.code, self.items, self.script = None, [], set(), [], [], False
+        self.open, self.hidden = [], []  # open: (tag, has data-in) of each open element
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -57,11 +84,23 @@ class Tags(HTMLParser):
         self.code += [v for k, v in attrs if k.startswith("on") and v]
         if a.get("id"):
             self.ids.append(a["id"])
-        if "data-items" in a and "{{" not in (a["data-items"] or "") and not pairs(a["data-items"]):
-            self.items.append(a["data-items"] or "")
+        classes = (a.get("class") or "").split()
+        shape = next((SHAPES[c] for c in classes if c in SHAPES), PAIRS)
+        for attr, (ok, desc) in (("data-items", shape), ("data-marks", MARKS)):
+            v = a[attr] or "" if attr in a else None
+            if v is not None and "{{" not in v and not ok(load(v)):
+                self.items.append((attr, v, desc))
+        if "data-in" not in a and not any(i for _, i in self.open):
+            self.hidden += [c for c in classes if c in GATED]
+        if tag not in VOID:
+            self.open.append((tag, "data-in" in a))
 
     def handle_endtag(self, tag):
         self.script = self.script and tag != "script"
+        for k in range(len(self.open) - 1, -1, -1):  # close up to the matching tag; a stray end tag closes nothing
+            if self.open[k][0] == tag:
+                del self.open[k:]
+                break
 
     def handle_data(self, data):
         if self.script:
@@ -100,18 +139,26 @@ def check(text, known, taken):
         elif a["data-after"] not in known:
             say(f'data-after="{a["data-after"]}" is not a universal slide')
         for i in p.ids:
-            say(f'id="{i}" is already used by the template') if i in taken else say(f'id="{i}" appears twice') if i in seen else None
+            if i in taken:
+                say(f'id="{i}" is already used by the template')
+            elif i in seen:
+                say(f'id="{i}" appears twice')
             seen.add(i)
         for tg in sorted(p.tags & NO_TAGS):
             say(f"<{tg}> is not allowed")
-        for v in p.items:
-            say(f"data-items={v[:40]!r} is not JSON [[label, number], …]; put the JSON in single quotes")
+        for attr, v, desc in p.items:
+            say(f"{attr}={v[:40]!r} is not JSON {desc}; put the JSON in single quotes")
+        for c in p.hidden:
+            warnings.append(f"{who}: .{c} has no data-in on it or around it, so it stays hidden; give it or its parent class x and a data-in")
         for m in URL.findall(chunk) + API.findall("\n".join(p.code)):
             say(f"{m.strip()!r}: a slide may not use the network")
     return errors, warnings
 
 
 if args[:1] == ["--check"]:
+    if not args[1:]:
+        print("usage: build.py --check custom.html [more.html …]", file=sys.stderr)
+        sys.exit(2)
     bad = False
     for path in args[1:]:
         errs, warns = check(open(path, encoding="utf-8").read(), KNOWN, TAKEN)
@@ -408,6 +455,7 @@ W = {"year": Y, "locale": L["locale"], "t": L["js"], "hl": [hr(x) for x in range
 T["data"] = json.dumps(W, ensure_ascii=False).replace("</", "<\\/")
 items = lambda x: esc(json.dumps(x, ensure_ascii=False))  # a data-items attribute
 T["cmds_json"], T["langs_json"] = items(cmds), items(langs[:21])
+T["by_day_json"], T["week_hours_json"] = items(F.get("by_day", [])), items(F.get("week_hours", []))
 
 if "--list" in args:
     for k, v in T.items():
@@ -416,10 +464,28 @@ if "--list" in args:
     print("drop:", ", ".join(sorted(drop)) or "-")
     sys.exit()
 
+gallery = opt("--gallery")
+if gallery and opt("--custom"):
+    sys.exit("use --gallery or --custom, not both")
+if gallery:  # the showroom: every example in file order, no universal slide, so data-after finds no target
+    files = sorted(f for f in os.listdir(gallery) if f.endswith(".html"))
+    if not files:
+        sys.exit(f"{gallery}: no .html file")
+    texts, errs = [open(os.path.join(gallery, f), encoding="utf-8").read() for f in files], []
+    for f, text in zip(files, texts):
+        errs += [f"{f}: {m}" for m in check(text, KNOWN, TAKEN)[0]]
+        if len(slides(text)) != 1:
+            errs.append(f"{f}: holds {len(slides(text))} sections, a gallery file holds exactly one")
+    if errs:
+        sys.exit("gallery files to fix:\n" + "\n".join("  " + m for m in errs))
+    drop = set(KNOWN)
+
 tpl = TPL
 for sid in drop:
     tpl = re.sub(r'<section\b[^>]*\bdata-id="%s"[^>]*>.*?</section>\s*' % re.escape(sid), "", tpl, flags=re.S)
-if opt("--custom"):
+if gallery:
+    tpl = tpl.replace("<!--CUSTOM-->", "\n".join(texts))
+elif opt("--custom"):
     custom = open(opt("--custom"), encoding="utf-8").read()
     errs, warns = check(custom, KNOWN, TAKEN)
     if errs:

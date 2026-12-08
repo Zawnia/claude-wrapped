@@ -4,6 +4,8 @@ import json, os, re, subprocess, sys, tempfile, unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "skills", "claude-wrapped", "scripts")
 EXAMPLES = os.path.join(ROOT, "examples")
+EN_FACTS = os.path.join(EXAMPLES, "en", "facts.json")
+GALLERY = os.path.join(ROOT, "skills", "claude-wrapped", "gallery")
 CSP = ("""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; """
        """style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; """
        """base-uri 'none'; form-action 'none'">""")
@@ -12,6 +14,11 @@ CSP = ("""<meta http-equiv="Content-Security-Policy" content="default-src 'none'
 def read(path):
     with open(path, encoding="utf-8") as fh:
         return fh.read()
+
+
+def write(path, text):
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
 
 
 def run(script, *args):
@@ -200,6 +207,21 @@ class Pipeline(unittest.TestCase):
                 ("data-items in double quotes", g('<div class="shelf" data-items="[["git", 9]]"></div>'), 1, "Your magic words: data-items"),
                 ("data-items not pairs", g("<div class=\"cloud\" data-items='[\"Rust\"]'></div>"), 1, "data-items"),
                 ("NaN in data-items", g("<div class=\"cloud\" data-items='[[\"Rust\", NaN]]'></div>"), 1, "data-items"),
+                ("ip url", g('<img src="http://127.0.0.1:8000/a.png" alt="">'), 1, "Your magic words"),
+                ("localhost url", g('<img src="//localhost:8000/a.png" alt="">'), 1, "Your magic words"),
+                ("peer connection", g("<script>new RTCPeerConnection()</script>"), 1, "Your magic words"),
+                ("year numbers", g("<div class=\"yeargrid\" data-items='[0, 3, 1.5]'></div>"), 0, None),
+                ("year not numbers", g("<div class=\"yeargrid\" data-items='[[\"a\", 1]]'></div>"), 1, "data-items"),
+                ("year from a slot", g('<div class="yeargrid" data-items="{{by_day_json}}"></div>'), 0, None),
+                ("heat grid", g(f"<div class=\"heat\" data-items='{json.dumps([[0] * 24] * 7)}'></div>"), 0, None),
+                ("heat short row", g(f"<div class=\"heat\" data-items='{json.dumps([[0] * 23] * 7)}'></div>"), 1, "7 rows of 24"),
+                ("metro dates", g("<div class=\"metro\" data-items='[[\"studio-site\", \"2026-01-05\"]]'></div>"), 0, None),
+                ("metro bad date", g("<div class=\"metro\" data-items='[[\"studio-site\", \"Jan 5\"]]'></div>"), 1, "data-items"),
+                ("vs two", g("<div class=\"vs\" data-items='[[\"Sundays\", 623], [\"Mondays\", 311]]'></div>"), 0, None),
+                ("vs three", g("<div class=\"vs\" data-items='[[\"a\", 1], [\"b\", 2], [\"c\", 3]]'></div>"), 1, "exactly two"),
+                ("vs negative", g("<div class=\"vs\" data-items='[[\"a\", -1], [\"b\", 2]]'></div>"), 1, "exactly two"),
+                ("marks", g("<div class=\"yeargrid\" data-items='[1]' data-marks='[[\"glow\", \"2026-09-14\", \"2026-10-17\", \"34 days\"]]'></div>"), 0, None),
+                ("bad mark kind", g("<div class=\"yeargrid\" data-items='[1]' data-marks='[[\"shine\", \"2026-09-14\", \"2026-10-17\", \"x\"]]'></div>"), 1, "data-marks"),
                 ("script after the slides", good + '<script>fetch("https://evil.example")</script>', 1, "outside"),
                 ("iframe before the slides", "<iframe></iframe>" + good, 1, "outside"),
                 ("nested section", g('<section class="s"></section><div id="hist"></div>'), 1, "outside"),
@@ -211,6 +233,123 @@ class Pipeline(unittest.TestCase):
                     self.assertTrue(r.stdout.strip().endswith(": ok"), r.stdout)
                 else:
                     self.assertIn(said, r.stderr)
+
+    def test_gallery_build(self):
+        one = self.GOOD.format(extra="")
+        with tempfile.TemporaryDirectory() as tmp:
+            g, page = os.path.join(tmp, "g"), os.path.join(tmp, "show.html")
+            os.makedirs(g)
+            build = lambda *more: run("build.py", EN_FACTS, "--lang", "en", "--gallery", g, "--out", page, *more)
+            write(os.path.join(g, "b.html"), one.replace("Your magic words", "Second"))
+            write(os.path.join(g, "a.html"), "<!--\nshape: a word\n-->\n" + one.replace("Your magic words", "First"))
+            r = build()
+            self.assertEqual(r.returncode, 0, r.stderr)
+            html = read(page)
+            self.assertEqual(len(re.findall(r'<section class="s"', html)), 2)
+            self.assertLess(html.index('aria-label="First"'), html.index('aria-label="Second"'))
+            self.assertIsNone(re.search(r"<section[^>]*\bdata-id=", html), "a universal slide is left")
+            self.assertIn(CSP, html.splitlines()[4])
+            self.assertEqual(build("--custom", os.path.join(g, "a.html")).returncode, 1)
+            write(os.path.join(g, "c.html"), one + one)
+            r = build()
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("c.html", r.stderr)
+            self.assertIn("exactly one", r.stderr)
+            write(os.path.join(g, "c.html"), one.replace(' data-dur="2600"', ""))
+            r = build()
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("Your magic words", r.stderr)
+            for f in os.listdir(g):
+                os.remove(os.path.join(g, f))
+            r = build()
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("no .html file", r.stderr)
+
+    def test_day_and_week_slots(self):
+        f = json.loads(read(EN_FACTS))
+        custom = self.GOOD.format(extra='<div class="x" data-items="{{by_day_json}}"></div><div class="x" data-items="{{week_hours_json}}"></div>')
+        with tempfile.TemporaryDirectory() as tmp:
+            c, page, facts = os.path.join(tmp, "custom.html"), os.path.join(tmp, "page.html"), os.path.join(tmp, "facts.json")
+            write(c, custom)
+            r = run("build.py", EN_FACTS, "--lang", "en", "--custom", c, "--out", page)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            html = read(page)
+            self.assertTrue('data-items="[0, 0, 0, 0, 12,' in html, "by_day")
+            self.assertTrue('data-items="[[3, 1, 1, 0,' in html, "week_hours")
+            f.pop("by_day"), f.pop("week_hours")
+            write(facts, json.dumps(f))
+            r = run("build.py", facts, "--lang", "en", "--custom", c, "--out", page)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(read(page).count('data-items="[]"'), 2)
+
+    def test_gallery_examples(self):
+        files = sorted(f for f in os.listdir(GALLERY) if f.endswith(".html"))
+        index, colours = read(os.path.join(GALLERY, "README.md")), []
+        self.assertTrue(files)
+        for f in files:
+            with self.subTest(f):
+                text = read(os.path.join(GALLERY, f))
+                head = re.match(r"\s*<!--(.*?)-->", text, re.S)
+                self.assertTrue(head, "starts with a header comment")
+                for k in ("shape:", "components:", "composition:", "facts:", "author:"):
+                    self.assertIn(k, head.group(1))
+                self.assertEqual(len(re.findall(r"<section\b", text)), 1)
+                self.assertIn(f"({f})", index, "README.md links it")
+                colours.append(re.search(r'<section[^>]*data-c="(\w+)"', text).group(1))
+        same = [(a, b) for a, b, x, y in zip(files, files[1:], colours, colours[1:]) if x == y]
+        self.assertEqual(same, [], "neighbours in the showroom share a colour")
+        r = run("build.py", "--check", *[os.path.join(GALLERY, f) for f in files])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with tempfile.TemporaryDirectory() as tmp:
+            page = os.path.join(tmp, "show.html")
+            r = run("build.py", EN_FACTS, "--lang", "en", "--gallery", GALLERY, "--out", page)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            html = read(page)
+            self.assertEqual(len(re.findall(r'<section class="s"', html)), len(files))
+            self.assertIsNone(re.search(r"<section[^>]*\bdata-id=", html), "a universal slide is left")
+
+    def test_kit_classes_exist(self):
+        skill = os.path.join(ROOT, "skills", "claude-wrapped")
+        tpl, docs = read(os.path.join(skill, "assets", "template.html")), read(os.path.join(skill, "references", "slides.md"))
+        gallery = os.path.join(skill, "gallery")
+        html = "".join(re.findall(r"```html\n(.*?)```", docs, re.S))
+        if os.path.isdir(gallery):
+            html += "".join(read(os.path.join(gallery, f)) for f in sorted(os.listdir(gallery)) if f.endswith(".html"))
+        used = {c for v in re.findall(r'class="([^"]*)"', html) if "{{" not in v for c in v.split()}
+        missing = sorted(c for c in used if not re.search(r"\." + re.escape(c) + r"(?![\w-])", tpl))
+        self.assertEqual(missing, [], "classes used in slides.md or the gallery that the template doesn't have")
+
+    def test_gallery_covers_the_kit(self):
+        gallery = os.path.join(ROOT, "skills", "claude-wrapped", "gallery")
+        heads = [re.match(r"<!--(.*?)-->", read(os.path.join(gallery, f)), re.S).group(1)
+                 for f in sorted(os.listdir(gallery)) if f.endswith(".html")]
+        field = lambda key: {v.strip() for h in heads for line in h.splitlines() if line.startswith(key + ":")
+                             for v in line[len(key) + 1:].split(",")}
+        kit = {"receipt", "vs", "flap", "scratch", "yeargrid", "heat", "clock", "metro", "gauge", "dots", "badge", "marquee"}
+        compositions = {"question-answer", "versus", "reveal", "full-screen", "countdown", "collection"}
+        self.assertEqual(sorted(kit - field("components")), [], "components with no gallery example")
+        self.assertEqual(sorted(compositions - field("composition")), [], "compositions with no gallery example")
+
+    def test_skill_description_stays_short(self):
+        skill = read(os.path.join(ROOT, "skills", "claude-wrapped", "SKILL.md"))
+        desc = re.search(r"^description: (.*)$", skill, re.M).group(1)
+        self.assertLessEqual(len(desc), 874, "the description is what Claude reads to pick the skill: keep it short")
+        self.assertTrue("gallery/" in skill, "SKILL.md points the agent to the gallery")
+
+    def test_kit_vars_do_not_shadow_the_theme(self):
+        # an inline --f on an element would replace the page font for everything inside it
+        tpl = read(os.path.join(ROOT, "skills", "claude-wrapped", "assets", "template.html"))
+        theme = set(re.findall(r"(--[\w-]+):", "".join(re.findall(r"(?::root|body\[data-c=\w+\])\{([^}]*)\}", tpl))))
+        self.assertTrue({"--f", "--a", "--bg"} <= theme, theme)
+        inline = set(re.findall(r"setProperty\('(--[\w-]+)'", tpl))
+        for style in re.findall(r"""style=["'`]([^"'`]*)""", tpl):
+            inline |= set(re.findall(r"(--[\w-]+):", style))
+        self.assertEqual(sorted(inline & theme), [], "the engine sets a theme variable inline")
+
+    def test_check_needs_a_file(self):
+        r = run("build.py", "--check")
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("usage", r.stderr)
 
     def test_cost_by_model_leaves_out_models_unused_this_year(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -240,6 +379,35 @@ class Pipeline(unittest.TestCase):
             self.assertEqual(r.returncode, 1, r.stdout)
             self.assertIn("Your magic words", r.stderr)
             self.assertFalse(os.path.exists(os.path.join(tmp, "page.html")))
+
+    def test_check_warns_on_hidden_components(self):
+        # a kit component plays when the .x[data-in] it carries or sits in enters; outside one it stays blank
+        g = lambda extra: self.GOOD.format(extra=extra)
+        for name, extra, hidden in (
+                ("bare dots", '<div class="dots" data-pct="94"></div>', "dots"),
+                ("dots with data-in", '<div class="x dots" data-in="0" data-pct="94"></div>', None),
+                ("receipt inside a step", "<div class=\"x\" data-in=\"0\"><img src=\"data:,\" alt=\"\"><div class=\"receipt\" data-items='[[\"a\", 1]]'></div></div>", None),
+                ("gauge after a closed step", '<div class="x" data-in="0"><p class="p">a</p></div><div class="gauge" data-value="1"></div>', "gauge"),
+                ("bare scratch", '<button class="scratch" type="button" aria-label="Scratch"><b>1</b></button>', "scratch"),
+                ("marquee runs on its own", '<div class="marquee" data-word="go"></div>', None)):
+            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+                r = self.check(tmp, g(extra))
+                self.assertEqual(r.returncode, 0, r.stderr)
+                if hidden:
+                    self.assertIn(f"Your magic words: .{hidden} has no data-in", r.stderr)
+                else:
+                    self.assertNotIn("has no data-in", r.stderr)
+
+    def test_component_snippets_play(self):
+        # the agent copies these snippets: each must show once its step starts
+        doc = read(os.path.join(ROOT, "skills", "claude-wrapped", "references", "slides.md"))
+        blocks = [b for b in re.findall(r"```html\n(.*?)```", doc, re.S) if "<section" not in b]
+        text = "".join(f'<section class="s" data-after="hour" data-c="pink" data-dur="0" aria-label="snippet {n}">{b}</section>\n'
+                       for n, b in enumerate(blocks, 1))
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.check(tmp, text)
+        self.assertGreater(len(blocks), 20)
+        self.assertNotIn("has no data-in", r.stderr)
 
     def test_components_by_class(self):
         extra = ('<section class="s" data-after="club" data-c="lime" data-bg="dim" data-dur="0" aria-label="Second shelf">'

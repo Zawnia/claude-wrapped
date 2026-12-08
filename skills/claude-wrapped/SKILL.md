@@ -14,7 +14,8 @@ A vertical 9:19 story, one idea per screen, talking to the reader directly, in F
 | `scripts/build.py` | Merges template + `facts.json` + `story.json` + `custom.html` into one standalone page. `--list` prints every text slot with its default value and the slides that will be dropped. |
 | `assets/template.html` | Engine, styles and universal slides. Texts are `{{slot}}` placeholders. |
 | `assets/i18n/*.json` | Every text of the page, one file per language. |
-| [references/slides.md](references/slides.md) | How to write a custom slide: skeleton, steps, themes, components, how to check it. |
+| [references/slides.md](references/slides.md) | How to write a custom slide: which component and composition fit a fact's shape, skeleton, steps, themes, how to check it. |
+| [gallery/](gallery/README.md) | Example custom slides, one file each, indexed by fact shape. |
 | [references/gems.md](references/gems.md) | Where to find what makes this person unique, and the tact it takes. |
 
 ## Workflow
@@ -35,10 +36,16 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/build.py" "$W/facts.json" --lang en --list 
 
 **2. Read the numbers, dig for gems.** Read `facts.json` in full, then dig with [references/gems.md](references/gems.md). A gem earns a slide when it is true (recounted), specific to this person, and makes them smile or raises an eyebrow. Keep 2 to 4.
 
+- **Where facts come from:** `facts.json`, the prompt corpus (`prompts.jsonl`), the user's memory or project files (CLAUDE.md, auto-memory, a project they name), or the user directly (« add a slide about my three hackathons »).
+- **A classic fact**, one a universal slide already shows: keep that slide, and rewrite its copy in `story.json` if it is flat.
+- **A unique fact**: name its shape, then take the component and the composition on its row of "Pick by fact shape" in [references/slides.md](references/slides.md). Look in `gallery/` for an example of that shape, reuse it or not, and write the slide.
+- **A new metric** that `facts.json` lacks may be computed. Recount every number with a script.
+- **Facts from memory or project files** go through the sharing question in step 3, like prompts and project names.
+
 **3. Ask the user once**, using your question tool if you have one, otherwise in plain text:
 - **First name** for the intro. `git_user` is often a handle; don't guess from it.
 - **Gems**: the ones you picked, as a multiple choice, each with its number in one line.
-- **Sharing**: whether the page will be shared. The first prompt is shown verbatim and project names are visible; offer to hide anything that should not leave the machine, such as client or employer names and private paths.
+- **Sharing**: whether the page will be shared. The first prompt is shown verbatim, project names are visible, and so are facts taken from memory or project files; offer to hide anything that should not leave the machine, such as client or employer names and private paths.
 
 **4. Write `story.json`.** Only what differs from the defaults:
 
@@ -58,7 +65,10 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/build.py" "$W/facts.json" --lang en --list 
 - **Format:** values are HTML, so escape `<`, `&` and `"`.
 - **What to rewrite:** at least `club_line` and the model blurbs, using what the data says about this person (their tools, projects, seasons). The defaults are accurate but generic.
 
-**5. Write `custom.html`.** One `<section>` per gem. Place each with `data-after="<id>"` after the universal slide it fits best; see [references/slides.md](references/slides.md).
+**5. Write `custom.html`.** One `<section>` per gem. Place each with `data-after="<id>"` after the universal slide it fits best.
+
+- **Start from the gallery:** open the example for the fact's shape in [gallery/](gallery/README.md), read it and adapt it. Every number and label becomes the user's own, recounted, and the copy is rewritten.
+- **No example for that shape:** "Pick by fact shape" in [references/slides.md](references/slides.md) names the component and the composition, with a snippet for each.
 
 **6. Build and check.**
 
@@ -66,7 +76,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/build.py" "$W/facts.json" --lang en --list 
 python3 "${CLAUDE_SKILL_DIR}/scripts/build.py" "$W/facts.json" --lang en --story "$W/story.json" --custom "$W/custom.html" --out claude-wrapped-2026.html
 ```
 
-- **The build checks `custom.html` first.** It stops with the list of problems to fix, such as a missing `aria-label`, an unknown `data-after`, an id the template already uses or a network call. It warns when a slide would land after the summary or shares its neighbour's colour. `build.py --check "$W/custom.html"` runs the check alone.
+- **The build checks `custom.html` first.** It stops with the list of problems to fix, such as a missing `aria-label`, an unknown `data-after`, an id the template already uses or a network call. It warns when a slide would land after the summary or shares its neighbour's colour, or when a component sits outside a step and would stay hidden. `build.py --check "$W/custom.html"` runs the check alone.
 - **Serve it** over http (`python3 -m http.server`) rather than `file://`. Some preview browsers have no network on `file://`, so the Archivo font falls back.
 - **Look at it** with whatever browser tool you have: every custom slide and a few universal ones.
   - Check a phone size (375×812) and a desktop size.

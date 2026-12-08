@@ -18,6 +18,8 @@
 
 Tout le monde a les classiques : tes minutes, ton heure de pointe, tes projets phares, tes modèles préférés. Ensuite, Claude creuse les détails que toi seul as et écrit quelques écrans rien que pour toi. Par exemple le mot tapé 41 fois, le fichier que tu n'as jamais lâché, ou le prompt envoyé à 02:47.
 
+Parcours tous les composants dans la [galerie d'écrans](https://zawnia.github.io/claude-wrapped/gallery/).
+
 <p align="center">
   <img src="docs/yours.fr.webp" alt="Trois écrans perso : le prompt le plus tardif de l'année, les mots magiques et le fichier jamais lâché" width="100%"><br>
   <sub>Trois écrans écrits par Claude pour l'utilisatrice de la démo, à partir de son propre historique.</sub>
