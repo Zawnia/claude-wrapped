@@ -38,7 +38,7 @@ You write HTML and data only. Every component below is already in the engine: pi
 |---|---|
 | `t1`, `t1 xl`, `t1 huge` | Expanded headline in the theme colour, rises word by word |
 | `t2` | List heading |
-| `big` | Giant number |
+| `big`, `big huge` | Giant number; `huge` for a short number alone on its step (add `fit` past 3 characters) |
 | `num` | Long big number (billions) |
 | `lbl` | Strong label above or below a number |
 | `p` | Paragraph; `<b>` for emphasis |
@@ -315,7 +315,7 @@ Every day of the year as a cell, Monday to Sunday down each column, lit by how m
 
 ### Week heatmap
 
-The week as 7 rows of 24 hours, hotter where the user prompts more. The hottest hour pulses.
+The week as a calendar's week view: a column per day, a row per hour, hotter where the user prompts more. The hottest hour pulses.
 
 ```html
 <div class="heat" data-items="{{week_hours_json}}" role="img" aria-label="…"></div>
@@ -323,7 +323,7 @@ The week as 7 rows of 24 hours, hotter where the user prompts more. The hottest 
 
 - `data-items`: 7 rows of 24 numbers, Monday first, midnight first. `{{week_hours_json}}` gives the user's own.
 - Name the hottest hour in the slide's text and in `aria-label`: the grid only shows it.
-- The cells sweep in from the top left. With reduced motion, the grid shows at once and the hottest hour doesn't pulse.
+- The cells sweep in from Monday at midnight. With reduced motion, the grid shows at once and the hottest hour doesn't pulse.
 
 ### Clock
 
@@ -419,7 +419,7 @@ A composition is how a slide unfolds over its steps. The table above gives one f
 ```html
 <h2 class="x t1 xl" data-in="0">Your busiest days</h2>
 <div class="stack">
-  <div class="x zoom" data-in="0" data-out="1"><p class="lbl">No. 3</p><p class="big" data-count="58" data-ms="900">58</p><p class="p">prompts on <b>April 12</b></p></div>
+  <div class="x zoom" data-in="0" data-out="1"><p class="lbl">No. 3</p><p class="big huge" data-count="58" data-ms="900">58</p><p class="p">prompts on <b>April 12</b></p></div>
   <div class="x zoom" data-in="1" data-out="2">…No. 2…</div>
   <div class="x burst" data-in="2">…No. 1…</div>
 </div>
@@ -438,7 +438,7 @@ A composition is how a slide unfolds over its steps. The table above gives one f
 ```html
 <div class="stack">
   <div class="x" data-in="0" data-out="1"><h2 class="t1 xl">One word came back more than any other.</h2></div>
-  <div class="x" data-in="1"><p class="lbl">Your word of the year</p><p class="flap">page</p><p class="p">You typed it <b>412</b> times.</p></div>
+  <div class="x" data-in="1"><h2 class="t1 xl">Your word of the year</h2><p class="flap">page</p><p class="p">You typed it <b>412</b> times.</p></div>
 </div>
 ```
 

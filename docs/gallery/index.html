@@ -79,6 +79,8 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
 .t1.huge{font-size:clamp(40px,14cqw,76px);line-height:.98;letter-spacing:-.035em}
 .t2{font:800 expanded clamp(20px,5.6cqw,28px)/1.1 var(--f);color:var(--a);margin:0 0 4cqw;letter-spacing:-.02em}
 .big{font:900 expanded clamp(54px,18cqw,104px)/.95 var(--f);color:var(--a);letter-spacing:-.04em;margin:1.5cqw 0;white-space:nowrap;width:100%;font-variant-numeric:tabular-nums}
+.big.huge{font-size:clamp(80px,30cqw,170px)}
+.t1+.stack{margin-top:5cqw}
 .num{font:800 semi-expanded clamp(26px,8.4cqw,46px)/1 var(--f);color:var(--a);white-space:nowrap;width:100%;margin:0;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .lbl{font:700 semi-expanded clamp(15px,4.4cqw,21px)/1.25 var(--f);color:var(--a);margin:0}
 .p{font:500 clamp(14px,3.8cqw,17px)/1.45 var(--f);margin:3cqw 0 0;max-width:34ch;text-wrap:pretty}
@@ -257,17 +259,17 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
 .vc{position:absolute;left:50%;top:44%;translate:-50% -50%;width:13cqw;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#1a1a1a;font:italic 900 expanded clamp(15px,4.6cqw,22px)/1 var(--f);font-style:normal;box-shadow:0 0 0 1.4cqw var(--bg),0 0 30px -4px var(--a);scale:0;transition:scale .5s cubic-bezier(.3,1.6,.5,1)}
 :is(.in.vs,.in .vs) .vc{scale:1;transition-delay:calc(var(--d,0s) + .3s)}
 /* split-flap: one tile per letter; letters spin through the alphabet, then land with a flip */
-.flap{display:flex;justify-content:center;gap:calc(var(--cs,18cqw) * .1);margin:5cqw 0;font:900 expanded calc(var(--cs,18cqw) * .78)/1 var(--f)}
-.flap span{position:relative;display:grid;place-items:center;width:calc(var(--cs) * .9);height:calc(var(--cs) * 1.3);border-radius:calc(var(--cs) * .12);background:linear-gradient(#2b2a31 50%,#222127 50%);color:var(--a);box-shadow:0 8px 18px -8px #000,inset 0 1px #ffffff14}
+.flap{display:flex;justify-content:center;gap:calc(var(--cs,22cqw) * .1);margin:5cqw 0;font:900 expanded calc(var(--cs,22cqw) * .78)/1 var(--f)}
+.flap span{position:relative;display:grid;place-items:center;width:calc(var(--cs) * .9);height:calc(var(--cs) * 1.6);border-radius:calc(var(--cs) * .12);background:linear-gradient(#2b2a31 50%,#222127 50%);color:var(--a);box-shadow:0 8px 18px -8px #000,inset 0 1px #ffffff14}
 .flap span::after{content:"";position:absolute;inset:50% 0 auto;height:2px;margin-top:-1px;background:#0009}
 .flap .gap{background:none;box-shadow:none}
 .flap .gap::after{display:none}
 .flap .land{animation:flp .24s cubic-bezier(.3,.7,.4,1.3)}
 @keyframes flp{from{transform:perspective(40em) rotateX(-90deg)}}
 /* scratch card: a foil over the number; a finger or the mouse scratches it off, a tap reveals it all */
-.scratch{position:relative;display:grid;align-content:center;justify-items:center;gap:2cqw;width:min(78cqw,330px);aspect-ratio:1.6;margin:4cqw auto;padding:0;border:0;border-radius:4cqw;overflow:hidden;background:#ffffff0f;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--a) 55%,#0000),0 14px 40px -14px var(--c1);color:var(--ink);font:inherit;cursor:grab}
+.scratch{position:relative;display:grid;align-content:center;justify-items:center;gap:2cqw;width:min(78cqw,330px);aspect-ratio:1.25;margin:4cqw auto;padding:0;border:0;border-radius:4cqw;overflow:hidden;background:#ffffff0f;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--a) 55%,#0000),0 14px 40px -14px var(--c1);color:var(--ink);font:inherit;cursor:grab}
 .scratch:focus-visible{outline:3px solid var(--a);outline-offset:4px}
-.scratch b{font:900 expanded clamp(44px,15cqw,80px)/1 var(--f);color:var(--a);letter-spacing:-.03em}
+.scratch b{font:900 expanded clamp(52px,20cqw,104px)/1 var(--f);color:var(--a);letter-spacing:-.03em}
 .scratch small{font:700 clamp(14px,4.2cqw,20px)/1.2 var(--f);color:var(--mut)}
 .scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .4s}
 .scratch.done canvas{opacity:0;pointer-events:none}
@@ -288,9 +290,10 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
 .tag.below::after{top:auto;bottom:100%}
 :is(.in.yeargrid,.in .yeargrid) .tag{opacity:1;transition-delay:calc(var(--d,0s) + 1.6s)}
 /* week heatmap: 7 days × 24 hours, swept in from the top left; the hottest hour pulses */
-.heat{display:grid;grid-template-columns:auto repeat(24,minmax(0,1fr));gap:.6cqw;align-items:center;width:100%;margin:4cqw 0}
-.heat b{padding-right:1.4cqw;font:700 clamp(10px,2.8cqw,13px)/1 var(--f);color:var(--mut)}
-.heat span{grid-column:span 6;padding-top:1cqw;text-align:left;font:600 clamp(10px,2.8cqw,13px)/1 var(--f);color:var(--mut)}
+.heat{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(24,auto);grid-auto-flow:column;gap:.5cqw .9cqw;width:100%;margin:4cqw 0}
+.heat b{padding-bottom:1cqw;font:700 clamp(10px,2.8cqw,13px)/1 var(--f);color:var(--mut)}
+.heat i{aspect-ratio:2.8;border-radius:.6cqw}
+.heat span{grid-row:span 6;align-self:start;padding-right:1.6cqw;text-align:right;font:600 clamp(10px,2.8cqw,13px)/1 var(--f);color:var(--mut)}
 :is(.in.heat,.in .heat) i{opacity:1;scale:1;transition-delay:calc(var(--d,0s) + var(--i) * 30ms)}
 .heat i.pk{position:relative;background:var(--a);box-shadow:0 0 10px var(--a)}
 .heat i.pk::after{content:"";position:absolute;inset:-3px;border:2px solid var(--a);border-radius:50%;animation:pk 1.6s ease-out infinite}
@@ -339,12 +342,12 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
 .dots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2.4cqw;width:min(68cqw,300px);margin:4cqw auto}
 .dots i{aspect-ratio:1;border-radius:50%;background:#ffffff1c;transition:background .25s,box-shadow .25s,scale .25s}
 :is(.in.dots,.in .dots) i.lit{background:var(--a);box-shadow:0 0 10px -2px var(--a);transition-delay:calc(var(--d,0s) + var(--i) * 12ms)}
-.badge{position:relative;isolation:isolate;display:grid;place-content:center;width:min(62cqw,40vh);aspect-ratio:1;margin:2cqw auto 4cqw;color:var(--bg);rotate:-6deg}
+.badge{position:relative;isolation:isolate;display:grid;place-content:center;width:min(80cqw,46vh);aspect-ratio:1;margin:2cqw auto 4cqw;color:var(--bg);rotate:-6deg}
 .badge::before,.badge::after{content:"";position:absolute;z-index:-1}
 .badge::before{inset:0;background:var(--a);clip-path:polygon(50.0% 5.0%,52.5% 2.6%,55.2% 0.9%,57.8% 0.6%,60.3% 1.7%,62.3% 4.1%,63.9% 7.2%,67.0% 5.7%,70.1% 4.9%,72.7% 5.4%,74.7% 7.3%,75.9% 10.2%,76.5% 13.6%,79.9% 13.1%,83.0% 13.3%,85.4% 14.6%,86.7% 17.0%,86.9% 20.1%,86.4% 23.5%,89.8% 24.1%,92.7% 25.3%,94.6% 27.3%,95.1% 29.9%,94.3% 33.0%,92.8% 36.1%,95.9% 37.7%,98.3% 39.7%,99.4% 42.2%,99.1% 44.8%,97.4% 47.5%,95.0% 50.0%,97.4% 52.5%,99.1% 55.2%,99.4% 57.8%,98.3% 60.3%,95.9% 62.3%,92.8% 63.9%,94.3% 67.0%,95.1% 70.1%,94.6% 72.7%,92.7% 74.7%,89.8% 75.9%,86.4% 76.5%,86.9% 79.9%,86.7% 83.0%,85.4% 85.4%,83.0% 86.7%,79.9% 86.9%,76.5% 86.4%,75.9% 89.8%,74.7% 92.7%,72.7% 94.6%,70.1% 95.1%,67.0% 94.3%,63.9% 92.8%,62.3% 95.9%,60.3% 98.3%,57.8% 99.4%,55.2% 99.1%,52.5% 97.4%,50.0% 95.0%,47.5% 97.4%,44.8% 99.1%,42.2% 99.4%,39.7% 98.3%,37.7% 95.9%,36.1% 92.8%,33.0% 94.3%,29.9% 95.1%,27.3% 94.6%,25.3% 92.7%,24.1% 89.8%,23.5% 86.4%,20.1% 86.9%,17.0% 86.7%,14.6% 85.4%,13.3% 83.0%,13.1% 79.9%,13.6% 76.5%,10.2% 75.9%,7.3% 74.7%,5.4% 72.7%,4.9% 70.1%,5.7% 67.0%,7.2% 63.9%,4.1% 62.3%,1.7% 60.3%,0.6% 57.8%,0.9% 55.2%,2.6% 52.5%,5.0% 50.0%,2.6% 47.5%,0.9% 44.8%,0.6% 42.2%,1.7% 39.7%,4.1% 37.7%,7.2% 36.1%,5.7% 33.0%,4.9% 29.9%,5.4% 27.3%,7.3% 25.3%,10.2% 24.1%,13.6% 23.5%,13.1% 20.1%,13.3% 17.0%,14.6% 14.6%,17.0% 13.3%,20.1% 13.1%,23.5% 13.6%,24.1% 10.2%,25.3% 7.3%,27.3% 5.4%,29.9% 4.9%,33.0% 5.7%,36.1% 7.2%,37.7% 4.1%,39.7% 1.7%,42.2% 0.6%,44.8% 0.9%,47.5% 2.6%)}
 .badge::after{inset:12%;border:2px dashed color-mix(in srgb,var(--bg) 40%,transparent);border-radius:50%}
-.badge b{font:900 expanded clamp(44px,17cqw,92px)/.9 var(--f);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.badge span{font:800 semi-expanded clamp(15px,5cqw,26px)/1.1 var(--f);margin-top:1.5cqw}
+.badge b{font:900 expanded clamp(52px,22cqw,120px)/.9 var(--f);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.badge span{font:800 semi-expanded clamp(16px,6cqw,30px)/1.1 var(--f);margin-top:1.5cqw}
 .marquee{position:absolute;inset:-25% -40%;z-index:-1;display:flex;flex-direction:column;justify-content:space-evenly;rotate:-12deg;pointer-events:none}
 .marquee p{margin:0;width:max-content;white-space:nowrap;font:900 expanded clamp(48px,19cqw,110px)/1 var(--f);letter-spacing:-.03em;color:var(--c1);opacity:.3}
 .marquee p:nth-child(2){color:var(--a);margin-left:-30%}
@@ -458,9 +461,9 @@ author: Zawnia
 <section class="s" data-after="busy" data-c="coral" data-bg="dim" data-dur="2200,2200,4800" aria-label="Your three busiest days">
   <h2 class="x t1 xl" data-in="0">Your busiest days</h2>
   <div class="stack">
-    <div class="x zoom" data-in="0" data-out="1"><p class="lbl">No. 3</p><p class="big" data-count="58" data-ms="900">58</p><p class="p">prompts on <b>April 12</b></p></div>
-    <div class="x zoom" data-in="1" data-out="2"><p class="lbl">No. 2</p><p class="big" data-count="66" data-ms="900">66</p><p class="p">prompts on <b>October 14</b></p></div>
-    <div class="x burst" data-in="2"><p class="lbl">No. 1</p><p class="big" data-count="74" data-ms="1200">74</p><p class="p">prompts on <b>September 21</b>, your biggest day of the year.</p></div>
+    <div class="x zoom" data-in="0" data-out="1"><p class="lbl">No. 3</p><p class="big huge" data-count="58" data-ms="900">58</p><p class="p">prompts on <b>April 12</b></p></div>
+    <div class="x zoom" data-in="1" data-out="2"><p class="lbl">No. 2</p><p class="big huge" data-count="66" data-ms="900">66</p><p class="p">prompts on <b>October 14</b></p></div>
+    <div class="x burst" data-in="2"><p class="lbl">No. 1</p><p class="big huge" data-count="74" data-ms="1200">74</p><p class="p">prompts on <b>September 21</b>, your biggest day of the year.</p></div>
   </div>
 </section>
 
@@ -527,7 +530,7 @@ author: Zawnia
 <section class="s" data-after="minutes" data-c="lime" data-bg="low" data-dur="7000" aria-label="Your favourite prompt">
   <div class="marquee" data-word="continue"></div>
   <p class="x lbl" data-in="0">Your favourite prompt</p>
-  <p class="x big" data-in="0" data-count="41" data-ms="1800">41</p>
+  <p class="x big huge" data-in="0" data-count="41" data-ms="1800">41</p>
   <p class="x p" data-in="0" style="--d:.5s">times you typed just “continue”, and nothing else.</p>
 </section>
 
@@ -593,7 +596,7 @@ author: Zawnia
   <div class="stack">
     <div class="x" data-in="0" data-out="1"><h2 class="t1 xl">One word came back more than any other.</h2><p class="p">Your word of the year is…</p></div>
     <div class="x" data-in="1">
-      <p class="lbl">Your word of the year</p>
+      <h2 class="t1 xl">Your word of the year</h2>
       <p class="flap">page</p>
       <p class="p">You typed it <b>412</b> times.</p>
     </div>
@@ -726,7 +729,7 @@ $$('.flap').forEach(e => {
   e._ch = [...w.toLocaleUpperCase(W.locale)];
   e.setAttribute('role', 'img');
   e.setAttribute('aria-label', w);
-  e.style.setProperty('--cs', `min(18cqw, ${(84 / e._ch.length).toFixed(2)}cqw)`);
+  e.style.setProperty('--cs', `min(22cqw, ${(84 / e._ch.length).toFixed(2)}cqw)`);
   e.innerHTML = e._ch.map(c => `<span${c.trim() ? '' : ' class="gap"'} aria-hidden="true">${esc(c)}</span>`).join('');
 });
 // scratch card: a canvas foil on top; dragging erases it, half erased reveals the card
@@ -789,15 +792,16 @@ function pin(e) {
     if (up.some(p => r.left < p.right + 4 && r.right > p.left - 4)) t.classList.add('below'); else up.push(r);
   });
 }
-// week heatmap: 7 rows of 24 hours, Monday and midnight first; 5 levels of value ÷ max; the first maximum pulses
+// week heatmap: data is 7 rows of 24 hours, Monday and midnight first; drawn as a week view (hour labels, then a column
+// per day), 5 levels of value ÷ max; the first maximum pulses
 $$('.heat[data-items]').forEach(e => {
   const it = items(e);
   if (it.length !== 7 || !it.every(r => Array.isArray(r) && r.length === 24 && r.every(Number.isFinite))) return;
   const flat = it.flat(), max = Math.max(...flat), pk = max > 0 ? flat.indexOf(max) : -1;
   const wd = new Intl.DateTimeFormat(W.locale, {weekday: 'narrow', timeZone: 'UTC'});
-  e.innerHTML = it.map((r, d) => `<b>${wd.format(Date.UTC(2024, 0, 1 + d))}</b>`   // 2024-01-01 is a Monday
-    + r.map((v, h) => `<i${d * 24 + h === pk ? ' class="pk"' : ''} style="--i:${d + h};--v:${v > 0 ? Math.ceil(5 * v / max) / 5 : 0}"></i>`).join('')).join('')
-    + '<b></b>' + [0, 6, 12, 18].map(h => `<span>${h}</span>`).join('');
+  e.innerHTML = '<b></b>' + [0, 6, 12, 18].map(h => `<span>${h}</span>`).join('')
+    + it.map((r, d) => `<b>${wd.format(Date.UTC(2024, 0, 1 + d))}</b>`   // 2024-01-01 is a Monday
+    + r.map((v, h) => `<i${d * 24 + h === pk ? ' class="pk"' : ''} style="--i:${d + h};--v:${v > 0 ? Math.ceil(5 * v / max) / 5 : 0}"></i>`).join('')).join('');
 });
 // clock: a face with 12 ticks; hands only for a valid HH:MM
 $$('.clock[data-time]').forEach(e => {
