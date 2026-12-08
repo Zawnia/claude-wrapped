@@ -79,6 +79,15 @@ class Pipeline(unittest.TestCase):
             # API prices: Opus 4.8 0.0505 + Opus 5.5 fast (5m and 1h cache writes) 0.708 + Haiku 5.5 over 100k 0.0775
             self.assertEqual(f["api_cost_usd"], 0.84)
             self.assertEqual(f["api_cost_unpriced"], 0.041)  # 50,000 of 1,225,100 tokens
+            # series for the slide kit
+            self.assertEqual(len(f["by_day"]), 365)
+            self.assertEqual((f["by_day"][62], f["by_day"][63], f["by_day"][358], sum(f["by_day"])), (2, 1, 2, 5))  # 4 Mar, 5 Mar, 25 Dec
+            self.assertEqual([sum(r) for r in f["week_hours"]], f["by_weekday"])
+            self.assertEqual([sum(c) for c in zip(*f["week_hours"])], f["by_hour"])
+            self.assertEqual([m for m, _ in f["api_cost_by_model"]], ["Opus 5.5", "Haiku 5.5", "Opus 4.8"])
+            for (_, usd), want in zip(f["api_cost_by_model"], (0.708, 0.0775, 0.0505)):
+                self.assertAlmostEqual(usd, want, delta=.01)
+            self.assertEqual((f["projects"][0]["first"], f["projects"][0]["last"]), ("2025-03-04", "2025-12-25"))
             r = run("build.py", facts, "--out", page)
             self.assertEqual(r.returncode, 0, r.stderr)
             html = read(page)
@@ -127,6 +136,31 @@ class Pipeline(unittest.TestCase):
                     self.assertTrue(s in html, f"missing {s!r}")  # not assertIn: it would print the whole page
                 for s in unwanted:
                     self.assertFalse(s in html, f"unexpected {s!r}")
+
+    def test_leap_year(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = os.path.join(tmp, ".claude", "projects", "-home-ada-leap")
+            os.makedirs(proj)
+            with open(os.path.join(proj, "s1.jsonl"), "w", encoding="utf-8") as fh:
+                fh.write(entry("u1", "2024-02-29T12:00:00.000Z", "user", "one more day this year") + "\n")
+            facts = os.path.join(tmp, "facts.json")
+            r = run("analyze.py", facts, "--claude-dir", os.path.join(tmp, ".claude"), "--year", "2024")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            by_day = json.loads(read(facts))["by_day"]
+            self.assertEqual((len(by_day), by_day[59]), (366, 1))
+
+    def test_old_facts_still_build(self):
+        f = json.loads(read(os.path.join(EXAMPLES, "en", "facts.json")))
+        for k in ("by_day", "week_hours", "api_cost_by_model"):
+            f.pop(k, None)
+        for p in f["projects"]:
+            p.pop("last", None)
+        with tempfile.TemporaryDirectory() as tmp:
+            facts = os.path.join(tmp, "facts.json")
+            with open(facts, "w", encoding="utf-8") as fh:
+                json.dump(f, fh)
+            r = run("build.py", facts, "--lang", "en", "--out", os.path.join(tmp, "page.html"))
+            self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_languages_have_the_same_keys(self):
         d = os.path.join(ROOT, "skills", "claude-wrapped", "assets", "i18n")

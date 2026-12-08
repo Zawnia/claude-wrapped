@@ -104,7 +104,7 @@ TOK_FROM = (date.fromisoformat(TOK_FROM) + timedelta(days=1)).isoformat() if TOK
 
 prompts = []  # (local dt, project, session, text)
 slash, tools, skills, agents, mcp, bash_first, exts, file_edits = (Counter() for _ in range(8))
-tok, model_out, model_msgs = Counter(), Counter(), Counter()
+tok, model_out, model_msgs, cost_by = Counter(), Counter(), Counter(), Counter()
 model_first, model_days = {}, defaultdict(set)
 seen_msg, seen_uuid, seen_tool = set(), set(), set()
 sess_events, sess_project = defaultdict(list), {}
@@ -181,6 +181,7 @@ for n, f in enumerate(files):
                         api_unpriced += sum(u.get(k) or 0 for k in TOK_KEYS)
                     else:
                         api_usd += c
+                        cost_by[" ".join(nm) if nm else model] += c
             for c in content if isinstance(content, list) else []:
                 if not isinstance(c, dict) or c.get("type") != "tool_use" or c.get("id") in seen_tool:
                     continue
@@ -255,6 +256,7 @@ if sc:
             api_unpriced += sum(u[k] for k in TOK_KEYS)
         else:
             api_usd += c
+            cost_by[" ".join(nm) if nm else m] += c
     act = [x for x in sc.get("dailyActivity", []) if x["date"].startswith(YEAR)]
     early_sessions = sum(x.get("sessionCount", 0) for x in act)
     early_tool_calls = sum(x.get("toolCallCount", 0) for x in act)
@@ -319,11 +321,16 @@ peak = max(bucket.items(), key=lambda kv: len(kv[1])) if bucket else (None, set(
 
 # --- prompts ---
 by_day = Counter(p[0].date().isoformat() for p in prompts)
-proj_prompts, proj_first, proj_days = Counter(), {}, defaultdict(set)
+proj_prompts, proj_first, proj_last, proj_days = Counter(), {}, {}, defaultdict(set)
+week_hours = [[0] * 24 for _ in range(7)]
 for p in prompts:
     proj_prompts[p[1]] += 1
     proj_first.setdefault(p[1], p[0].date().isoformat())
+    proj_last[p[1]] = p[0].date().isoformat()  # prompts are sorted by time
     proj_days[p[1]].add(p[0].date())
+    week_hours[p[0].weekday()][p[0].hour] += 1
+jan1 = date(int(YEAR), 1, 1)
+year_days = [(jan1 + timedelta(days=k)).isoformat() for k in range((date(int(YEAR) + 1, 1, 1) - jan1).days)]
 days = sorted(set(by_day) | set(day_min))
 streak = best = 0
 prev = best_from = None
@@ -406,13 +413,15 @@ out = {
     "by_hour": [sum(1 for p in prompts if p[0].hour == h) for h in range(24)],
     "by_weekday": [sum(1 for p in prompts if p[0].weekday() == d) for d in range(7)],
     "by_month": dict(sorted(Counter(p[0].strftime("%Y-%m") for p in prompts).items())),
+    "by_day": [by_day[d] for d in year_days], "week_hours": week_hours,
     "top_days_prompts": by_day.most_common(3),
     "top_days_minutes": [(d, round(m)) for d, m in day_min.most_common(3)],
     "projects": [{"name": k, "prompts": v, "minutes": round(proj_min.get(k, 0)), "days": len(proj_days[k]),
-                  "first": proj_first[k]} for k, v in proj_prompts.most_common() if k not in ("?", "(home)", "(sans dossier)")][:15],
+                  "first": proj_first[k], "last": proj_last[k]} for k, v in proj_prompts.most_common() if k not in ("?", "(home)", "(sans dossier)")][:15],
     "project_count": len([k for k in proj_prompts if k not in ("?", "(home)", "(sans dossier)")]),
     "tokens": dict(tok), "tokens_total": sum(tok.values()),
     "api_cost_usd": round(api_usd, 2), "api_cost_unpriced": round(api_unpriced / max(1, sum(tok.values())), 3),
+    "api_cost_by_model": [[k, round(v, 2)] for k, v in cost_by.most_common()],
     "models": sorted(({"name": k, "messages": model_msgs[k], "first": model_first[k], "days": len(model_days[k]),
                        "out_tokens": model_out[k]} for k in model_first), key=lambda m: -m["out_tokens"]),
     "langs": exts.most_common(),
