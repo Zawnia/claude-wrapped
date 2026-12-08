@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/hero.fr.webp" alt="Cinq écrans d'une story Claude Wrapped : minutes avec Claude, heure de pointe, carte modèle, vidéoclub du terminal et mots magiques" width="100%">
+  <img src="docs/hero.fr.webp" alt="Cinq écrans d'une story Claude Wrapped : le coût de l'année au prix de l'API, l'heure de pointe, la carte du modèle n°1, le vidéoclub du terminal et l'affiche résumé" width="100%">
 </p>
 
 <h1 align="center">Claude Wrapped</h1>
@@ -18,6 +18,11 @@
 
 Tout le monde a les classiques : tes minutes, ton heure de pointe, tes projets phares, tes modèles préférés. Ensuite, Claude creuse les détails que toi seul as et écrit quelques écrans rien que pour toi. Par exemple le mot tapé 41 fois, le fichier que tu n'as jamais lâché, ou le prompt envoyé à 02:47.
 
+<p align="center">
+  <img src="docs/yours.fr.webp" alt="Trois écrans perso : le prompt le plus tardif de l'année, les mots magiques et le fichier jamais lâché" width="100%"><br>
+  <sub>Trois écrans écrits par Claude pour l'utilisatrice de la démo, à partir de son propre historique.</sub>
+</p>
+
 ## Dans la story
 
 | | |
@@ -31,6 +36,11 @@ Tout le monde a les classiques : tes minutes, ton heure de pointe, tes projets p
 | **Tes modèles** | Un paquet à ouvrir et cinq cartes à collectionner, une par modèle préféré |
 | **Tes écrans à toi** | 2 à 4 écrans sur tes manies, écrits par Claude à partir de tes données |
 | **L'affiche** | Un résumé avec un bouton « copier », prêt à partager |
+
+<p align="center">
+  <img src="docs/year.fr.webp" alt="Quatre écrans universels : l'année mois par mois, la plus longue série, les langages touchés et la pochette du projet préféré" width="100%"><br>
+  <sub>Quelques écrans universels : ton année mois par mois, ta plus longue série, tes langages et la pochette de ton projet préféré.</sub>
+</p>
 
 La page marche sur téléphone (tap, swipe, appui long pour mettre en pause) et sur ordinateur (flèches, espace, `P`). Elle respecte le réglage « réduire les animations » et tient dans un seul fichier. La story existe en français et en anglais : Claude l'écrit dans la langue où tu lui parles.
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/hero.webp" alt="Five screens of a Claude Wrapped story: minutes with Claude, peak hour, a model card, the terminal video store and the magic words" width="100%">
+  <img src="docs/hero.webp" alt="Five screens of a Claude Wrapped story: the year's cost at API prices, the peak hour, the number one model card, the terminal video store and the summary poster" width="100%">
 </p>
 
 <h1 align="center">Claude Wrapped</h1>
@@ -25,6 +25,11 @@
 
 Everyone gets the classics: how many minutes, your peak hour, your top projects, your favourite models. Then Claude digs for the details only you have and writes a few slides just for you. That could be the word you typed 41 times, the file you never let go of, or the prompt you sent at 02:47.
 
+<p align="center">
+  <img src="docs/yours.webp" alt="Three custom slides: the latest prompt of the year, the user's magic words and the file they never let go" width="100%"><br>
+  <sub>Three slides Claude wrote for the demo user from their own history.</sub>
+</p>
+
 ## What's in the story
 
 | | |
@@ -38,6 +43,11 @@ Everyone gets the classics: how many minutes, your peak hour, your top projects,
 | **Your models** | A booster pack to open and five collectible cards to flip, one per favourite model |
 | **Your slides** | 2 to 4 custom slides about your own quirks, written by Claude from your data |
 | **The poster** | A summary card with a "copy" button, ready to share |
+
+<p align="center">
+  <img src="docs/year.webp" alt="Four universal slides: the year month by month, the longest streak, the languages touched and the cover of the favourite project" width="100%"><br>
+  <sub>A few of the universal slides: your year month by month, your longest streak, your languages and your favourite project's cover.</sub>
+</p>
 
 It works on a phone (tap, swipe, long-press to pause) and on a laptop (arrows, space, `P`). It respects reduced-motion settings and fits in one self-contained file.
 
@@ -114,6 +124,7 @@ You can also run the scripts yourself:
 python3 skills/claude-wrapped/scripts/analyze.py facts.json            # --year 2025, --claude-dir PATH, --prompts prompts.jsonl
 python3 skills/claude-wrapped/scripts/build.py facts.json --list       # every text slot and its default value; --lang en|fr
 python3 skills/claude-wrapped/scripts/build.py facts.json --lang en --story story.json --custom custom.html --out wrapped.html
+python3 skills/claude-wrapped/scripts/build.py --check custom.html     # check custom slides alone; the build does it too
 ```
 
 `story.json` overrides any text slot, hides slides (`"drop"`) and sets the back of the model cards. `custom.html` holds your extra slides. See [examples/](examples) for both, and [references/slides.md](skills/claude-wrapped/references/slides.md) for the slide kit.
@@ -141,7 +152,7 @@ python3 skills/claude-wrapped/scripts/build.py facts.json --lang en --story stor
 Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md); what changed in each release is in [CHANGELOG.md](CHANGELOG.md).
 
 The roadmap lives in the [issues](https://github.com/Zawnia/claude-wrapped/issues). Ideas, roughly in order:
-- more universal slides: your months, your streak, your connectors;
+- a slide kit: more components, motions and layouts for custom slides, and a gallery of examples anyone can add to ([#12](https://github.com/Zawnia/claude-wrapped/issues/12));
 - more gem detectors in `analyze.py`;
 - more languages: one JSON file in [`assets/i18n/`](skills/claude-wrapped/assets/i18n);
 - one day, comparisons with other users ("more tokens than 87% of developers"), if we find honest data for it. Until then, the cost slide compares you with the average Anthropic publishes.
