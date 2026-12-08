@@ -78,7 +78,7 @@ Pour l'an dernier, demande « mon Claude Wrapped 2025 ». Pour un ami, copie son
 
 - **Tout tourne sur ta machine.** Les scripts n'utilisent que la bibliothèque standard de Python, sans aucun appel réseau, et rien n'est envoyé nulle part.
 - **La page est un simple fichier HTML.** Elle charge une police depuis Google Fonts, c'est tout.
-- **La page ne peut rien envoyer.** Une Content-Security-Policy bloque toute requête, sauf celle de la police.
+- **La page ne peut rien charger ni envoyer en arrière-plan.** Une Content-Security-Policy bloque toute requête, sauf celle de la police.
 - **Elle montre ton premier prompt tel quel et les noms de tes projets.** Avant tout partage, Claude te demande s'il faut masquer quelque chose, par exemple un nom de client ou un chemin privé.
 - **À la fin, Claude supprime ses fichiers de travail** (`facts.json`, `prompts.jsonl`), qui contiennent tes prompts.
 

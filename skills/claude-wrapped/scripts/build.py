@@ -21,28 +21,57 @@ TAKEN = set(re.findall(r'(?<![\w-])id="([^"{]+)"', TPL))
 
 THEMES = {"lime", "violet", "coral", "cyan", "pink", "warm"}
 NO_TAGS = {"iframe", "object", "embed", "link", "meta", "base", "form"}
-# the page holds prompts: a custom slide may not reach the network (the CSP blocks it too)
-NET = re.compile(r"(?:https?:)?//[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource"
-                 r"|\bimport\s*\(|\beval\s*\(|new\s+Function|window\.open")
+# the page holds prompts: a custom slide may not reach the network (the CSP blocks it too).
+# A URL follows a scheme, a quote, = or ( (src, href, url(), fetch('//…')); the SVG namespace is a name, not a request.
+URL = re.compile(r"""(?:https?:|(?<=[="'(`]))//(?!www\.w3\.org/)[A-Za-z0-9.-]+\.[A-Za-z]{2,}""")
+API = re.compile(r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|\bimport\s*\(|\beval\s*\(|new\s+Function"
+                 r"|window\.open")  # searched in scripts and on* handlers only: slide text may name them
+SECTION = re.compile(r"<section\b.*?</section>", re.S | re.I)
+uncomment = lambda text: re.sub(r"<!--.*?-->", "", text, flags=re.S)
+
+
+def no_constant(c):
+    raise ValueError(c)  # NaN and Infinity: Python reads them, the page's JSON.parse doesn't
+
+
+def pairs(v):
+    """True when v is what the engine reads from data-items: JSON [[label, number], …]."""
+    try:
+        x = json.loads(v or "", parse_constant=no_constant)
+    except ValueError:
+        return False
+    return isinstance(x, list) and all(isinstance(p, list) and len(p) == 2 and isinstance(p[0], str)
+                                       and type(p[1]) in (int, float) for p in x)
 
 
 class Tags(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.attrs, self.ids, self.tags = None, [], set()
+        self.attrs, self.ids, self.tags, self.code, self.items, self.script = None, [], set(), [], [], False
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         self.attrs = self.attrs if self.attrs is not None else a  # the first tag: the section itself
         self.tags.add(tag)
+        self.script = tag == "script"
+        self.code += [v for k, v in attrs if k.startswith("on") and v]
         if a.get("id"):
             self.ids.append(a["id"])
+        if "data-items" in a and "{{" not in (a["data-items"] or "") and not pairs(a["data-items"]):
+            self.items.append(a["data-items"] or "")
+
+    def handle_endtag(self, tag):
+        self.script = self.script and tag != "script"
+
+    def handle_data(self, data):
+        if self.script:
+            self.code.append(data)
 
 
 def slides(text):
-    """(attributes, raw html) of each top-level section."""
+    """(attributes, raw html, parsed tags) of each top-level section, HTML comments left out."""
     out = []
-    for chunk in re.findall(r"<section\b.*?</section>", text, flags=re.S | re.I):
+    for chunk in SECTION.findall(uncomment(text)):
         p = Tags()
         p.feed(chunk)
         out.append((p.attrs or {}, chunk, p))
@@ -52,10 +81,10 @@ def slides(text):
 def check(text, known, taken):
     """Lint custom slides: (errors, warnings), each message led by the slide's aria-label."""
     errors, warnings, seen = [], [], set()
-    found = slides(text)
-    if not found:
-        errors.append("no <section> found")
-    for n, (a, chunk, p) in enumerate(found, 1):
+    rest = SECTION.sub("", uncomment(text)).strip()
+    if rest:  # the build inserts the whole file, so this would reach the page unchecked
+        errors.append(f"outside any <section>: {rest[:60]!r}, everything must sit inside a slide")
+    for n, (a, chunk, p) in enumerate(slides(text), 1):
         who = a.get("aria-label") or f"section {n}"
         say = lambda m: errors.append(f"{who}: {m}")
         if "s" not in (a.get("class") or "").split():
@@ -75,7 +104,9 @@ def check(text, known, taken):
             seen.add(i)
         for tg in sorted(p.tags & NO_TAGS):
             say(f"<{tg}> is not allowed")
-        for m in NET.findall(chunk):
+        for v in p.items:
+            say(f"data-items={v[:40]!r} is not JSON [[label, number], …]; put the JSON in single quotes")
+        for m in URL.findall(chunk) + API.findall("\n".join(p.code)):
             say(f"{m.strip()!r}: a slide may not use the network")
     return errors, warnings
 

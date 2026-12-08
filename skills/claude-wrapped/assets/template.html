@@ -488,7 +488,8 @@ set('#sm', MODELS.map(m => `<li>${esc(m.f + ' ' + m.v)}</li>`).join(''));
 const SLOTS = [[50, 19], [50, 69], [50, 31], [50, 81], [30, 25], [70, 25], [30, 75], [70, 75], [29, 37], [71, 37], [30, 63],
   [70, 63], [30, 13], [70, 13], [16, 19], [84, 19], [16, 69], [84, 69], [16, 31], [84, 31], [16, 81]];
 // every .cloud[data-items] ([[word, weight], …], heaviest first) gets this layout, scaled to its own heaviest word
-const items = e => JSON.parse(e.dataset.items || '[]');
+// a broken data-items empties its own component, not the whole page
+const items = e => { try { return JSON.parse(e.dataset.items || '[]'); } catch (x) { console.error('data-items is not JSON', e, x); return []; } };
 $$('.cloud[data-items]').forEach(e => { const it = items(e), lmax = Math.log(Math.max(1, ...it.map(w => w[1])) + 1); e.innerHTML = it.slice(0, SLOTS.length).map(([n, v], k) => {
   const [x, y] = SLOTS[k], f = Math.log(v + 1) / lmax;
   return `<span class="${k < 5 ? 'hi' : ''}" style="left:${x}%;top:${y}%;--fs:clamp(13px,${(2.9 + f * 2.7).toFixed(2)}cqw,26px);--o:${(.35 + f * .6).toFixed(2)};--i:${k};--dur:${(5 + rnd() * 5).toFixed(1)}s;--dx:${(rnd() * 8 - 4).toFixed(1)}px;--dy:${(rnd() * 10 - 5).toFixed(1)}px;--rot:0deg">${esc(n)}</span>`;

@@ -421,7 +421,7 @@ out = {
     "project_count": len([k for k in proj_prompts if k not in ("?", "(home)", "(sans dossier)")]),
     "tokens": dict(tok), "tokens_total": sum(tok.values()),
     "api_cost_usd": round(api_usd, 2), "api_cost_unpriced": round(api_unpriced / max(1, sum(tok.values())), 3),
-    "api_cost_by_model": [[k, round(v, 2)] for k, v in cost_by.most_common()],
+    "api_cost_by_model": [[k, round(v, 2)] for k, v in cost_by.most_common() if round(v, 2)],  # the stats cache lists all-time models
     "models": sorted(({"name": k, "messages": model_msgs[k], "first": model_first[k], "days": len(model_days[k]),
                        "out_tokens": model_out[k]} for k in model_first), key=lambda m: -m["out_tokens"]),
     "langs": exts.most_common(),

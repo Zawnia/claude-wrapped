@@ -177,25 +177,58 @@ class Pipeline(unittest.TestCase):
         return run("build.py", "--check", path)
 
     def test_check_custom_slides(self):
-        good = self.GOOD.format(extra="")
-        for name, text, code in (
-                ("demo slides", read(os.path.join(EXAMPLES, "en", "custom.html")), 0),
-                ("no data-dur", good.replace(' data-dur="2600"', ""), 1),
-                ("unknown data-after", good.replace('"hour"', '"nope"'), 1),
-                ("id taken by the template", self.GOOD.format(extra='<div id="hist"></div>'), 1),
-                ("fetch", self.GOOD.format(extra='<script>fetch("x")</script>'), 1),
-                ("remote image", self.GOOD.format(extra='<img src="https://evil.example/a.png" alt="">'), 1),
-                ("iframe", self.GOOD.format(extra="<iframe></iframe>"), 1),
-                ("comment in a script", self.GOOD.format(extra='<script>// fill the bars\ndocument.querySelectorAll(".x")</script>'), 0)):
+        good, g = self.GOOD.format(extra=""), lambda extra: self.GOOD.format(extra=extra)
+        svg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3C/svg%3E"
+        for name, text, code, said in (
+                ("demo slides", read(os.path.join(EXAMPLES, "en", "custom.html")), 0, None),
+                ("empty file", "", 0, None),
+                ("no data-dur", good.replace(' data-dur="2600"', ""), 1, "Your magic words: data-dur"),
+                ("unknown data-after", good.replace('"hour"', '"nope"'), 1, "Your magic words"),
+                ("id taken by the template", g('<div id="hist"></div>'), 1, "Your magic words"),
+                ("fetch", g('<script>fetch("x")</script>'), 1, "Your magic words"),
+                ("remote image", g('<img src="https://evil.example/a.png" alt="">'), 1, "Your magic words"),
+                ("protocol-relative image", g('<img src="//evil.example/a.png" alt="">'), 1, "Your magic words"),
+                ("remote css image", g('<div style="background:url(//evil.example/a.png)"></div>'), 1, "Your magic words"),
+                ("iframe", g("<iframe></iframe>"), 1, "Your magic words"),
+                ("socket in a handler", g("<button type=\"button\" onclick=\"new WebSocket('x')\">go</button>"), 1, "Your magic words"),
+                ("comment in a script", g('<script>// fill the bars\ndocument.querySelectorAll(".x")</script>'), 0, None),
+                ("code commented out", g("<script>//console.log(x)\n//x.forEach(f)\n</script>"), 0, None),
+                ("svg namespace", g('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>'), 0, None),
+                ("data: svg", g(f'<div style="background:url(&quot;{svg}&quot;)"></div>'), 0, None),
+                ("api names in the text", g('<p class="p">Your WebSocket server, and a fetch (then parse) loop</p>'), 0, None),
+                ("good data-items", g("<div class=\"cloud\" data-items='[[\"Rust\", 3], [\"Go\", 1.5]]'></div>"), 0, None),
+                ("data-items in double quotes", g('<div class="shelf" data-items="[["git", 9]]"></div>'), 1, "Your magic words: data-items"),
+                ("data-items not pairs", g("<div class=\"cloud\" data-items='[\"Rust\"]'></div>"), 1, "data-items"),
+                ("NaN in data-items", g("<div class=\"cloud\" data-items='[[\"Rust\", NaN]]'></div>"), 1, "data-items"),
+                ("script after the slides", good + '<script>fetch("https://evil.example")</script>', 1, "outside"),
+                ("iframe before the slides", "<iframe></iframe>" + good, 1, "outside"),
+                ("nested section", g('<section class="s"></section><div id="hist"></div>'), 1, "outside"),
+                ("draft commented out", "<!-- " + good.replace(' data-dur="2600"', "") + " -->\n" + good, 0, None)):
             with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
                 r = self.check(tmp, text)
                 self.assertEqual(r.returncode, code, r.stdout + r.stderr)
                 if code == 0:
                     self.assertTrue(r.stdout.strip().endswith(": ok"), r.stdout)
                 else:
-                    self.assertIn("Your magic words", r.stderr)
-                if name == "no data-dur":
-                    self.assertIn("data-dur", r.stderr)
+                    self.assertIn(said, r.stderr)
+
+    def test_cost_by_model_leaves_out_models_unused_this_year(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cd = os.path.join(tmp, ".claude")
+            fake_claude_dir(cd)
+            sc = {"lastComputedDate": "2025-03-01", "dailyActivity": [],  # Sonnet 4.5 only in 2024: all-time totals, share 0
+                  "dailyModelTokens": [{"date": "2024-06-01", "tokensByModel": {"claude-sonnet-4-5-20250929": 1000}},
+                                       {"date": "2025-02-01", "tokensByModel": {"claude-opus-4-8": 500}}],
+                  "modelUsage": {"claude-sonnet-4-5-20250929": {"inputTokens": 1000, "outputTokens": 100},
+                                 "claude-opus-4-8": {"inputTokens": 500, "outputTokens": 50}}}
+            with open(os.path.join(cd, "stats-cache.json"), "w", encoding="utf-8") as fh:
+                json.dump(sc, fh)
+            facts = os.path.join(tmp, "facts.json")
+            r = run("analyze.py", facts, "--claude-dir", cd, "--year", "2025", "--prompts", os.path.join(tmp, "p.jsonl"))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            rows = json.loads(read(facts))["api_cost_by_model"]
+            self.assertNotIn("Sonnet 4.5", [k for k, _ in rows], rows)
+            self.assertTrue(all(v > 0 for _, v in rows), rows)
 
     def test_build_stops_on_bad_custom(self):
         with tempfile.TemporaryDirectory() as tmp:
