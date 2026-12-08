@@ -104,6 +104,7 @@ class Pipeline(unittest.TestCase):
                 r = run("build.py", os.path.join(ex, "facts.json"), "--lang", lang, "--story", os.path.join(ex, "story.json"),
                         "--custom", os.path.join(ex, "custom.html"), "--out", page)
                 self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertNotIn("same colour", r.stderr)
                 html = read(page)
                 self.assertNotIn("{{", html)
                 self.assertEqual(len(re.findall(r'<section class="s"', html)), 26)
@@ -161,6 +162,47 @@ class Pipeline(unittest.TestCase):
                 json.dump(f, fh)
             r = run("build.py", facts, "--lang", "en", "--out", os.path.join(tmp, "page.html"))
             self.assertEqual(r.returncode, 0, r.stderr)
+
+    GOOD = ('<section class="s" data-after="hour" data-c="pink" data-bg="side" data-dur="2600" aria-label="Your magic words">'
+            '<p class="x p" data-in="0">continue</p>{extra}</section>\n')
+
+    def check(self, tmp, text):
+        path = os.path.join(tmp, "custom.html")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        return run("build.py", "--check", path)
+
+    def test_check_custom_slides(self):
+        good = self.GOOD.format(extra="")
+        for name, text, code in (
+                ("demo slides", read(os.path.join(EXAMPLES, "en", "custom.html")), 0),
+                ("no data-dur", good.replace(' data-dur="2600"', ""), 1),
+                ("unknown data-after", good.replace('"hour"', '"nope"'), 1),
+                ("id taken by the template", self.GOOD.format(extra='<div id="hist"></div>'), 1),
+                ("fetch", self.GOOD.format(extra='<script>fetch("x")</script>'), 1),
+                ("remote image", self.GOOD.format(extra='<img src="https://evil.example/a.png" alt="">'), 1),
+                ("iframe", self.GOOD.format(extra="<iframe></iframe>"), 1),
+                ("comment in a script", self.GOOD.format(extra='<script>// fill the bars\ndocument.querySelectorAll(".x")</script>'), 0)):
+            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+                r = self.check(tmp, text)
+                self.assertEqual(r.returncode, code, r.stdout + r.stderr)
+                if code == 0:
+                    self.assertTrue(r.stdout.strip().endswith(": ok"), r.stdout)
+                else:
+                    self.assertIn("Your magic words", r.stderr)
+                if name == "no data-dur":
+                    self.assertIn("data-dur", r.stderr)
+
+    def test_build_stops_on_bad_custom(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            custom = os.path.join(tmp, "custom.html")
+            with open(custom, "w", encoding="utf-8") as fh:
+                fh.write(self.GOOD.format(extra="").replace(' data-dur="2600"', ""))
+            r = run("build.py", os.path.join(EXAMPLES, "en", "facts.json"), "--lang", "en", "--custom", custom,
+                    "--out", os.path.join(tmp, "page.html"))
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("Your magic words", r.stderr)
+            self.assertFalse(os.path.exists(os.path.join(tmp, "page.html")))
 
     def test_languages_have_the_same_keys(self):
         d = os.path.join(ROOT, "skills", "claude-wrapped", "assets", "i18n")
