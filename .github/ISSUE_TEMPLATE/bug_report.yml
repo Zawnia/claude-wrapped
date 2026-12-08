@@ -37,4 +37,4 @@ body:
     id: version
     attributes:
       label: Claude Wrapped version
-      placeholder: v1.1.0
+      placeholder: v1.2.0
