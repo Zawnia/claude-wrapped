@@ -5,6 +5,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "skills", "claude-wrapped", "scripts")
 EXAMPLES = os.path.join(ROOT, "examples")
 EN_FACTS = os.path.join(EXAMPLES, "en", "facts.json")
+GALLERY = os.path.join(ROOT, "skills", "claude-wrapped", "gallery")
 CSP = ("""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; """
        """style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; """
        """base-uri 'none'; form-action 'none'">""")
@@ -218,6 +219,7 @@ class Pipeline(unittest.TestCase):
                 ("metro bad date", g("<div class=\"metro\" data-items='[[\"studio-site\", \"Jan 5\"]]'></div>"), 1, "data-items"),
                 ("vs two", g("<div class=\"vs\" data-items='[[\"Sundays\", 623], [\"Mondays\", 311]]'></div>"), 0, None),
                 ("vs three", g("<div class=\"vs\" data-items='[[\"a\", 1], [\"b\", 2], [\"c\", 3]]'></div>"), 1, "exactly two"),
+                ("vs negative", g("<div class=\"vs\" data-items='[[\"a\", -1], [\"b\", 2]]'></div>"), 1, "exactly two"),
                 ("marks", g("<div class=\"yeargrid\" data-items='[1]' data-marks='[[\"glow\", \"2026-09-14\", \"2026-10-17\", \"34 days\"]]'></div>"), 0, None),
                 ("bad mark kind", g("<div class=\"yeargrid\" data-items='[1]' data-marks='[[\"shine\", \"2026-09-14\", \"2026-10-17\", \"x\"]]'></div>"), 1, "data-marks"),
                 ("script after the slides", good + '<script>fetch("https://evil.example")</script>', 1, "outside"),
@@ -280,6 +282,32 @@ class Pipeline(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(read(page).count('data-items="[]"'), 2)
 
+    def test_gallery_examples(self):
+        files = sorted(f for f in os.listdir(GALLERY) if f.endswith(".html"))
+        index, colours = read(os.path.join(GALLERY, "README.md")), []
+        self.assertTrue(files)
+        for f in files:
+            with self.subTest(f):
+                text = read(os.path.join(GALLERY, f))
+                head = re.match(r"\s*<!--(.*?)-->", text, re.S)
+                self.assertTrue(head, "starts with a header comment")
+                for k in ("shape:", "components:", "composition:", "facts:", "author:"):
+                    self.assertIn(k, head.group(1))
+                self.assertEqual(len(re.findall(r"<section\b", text)), 1)
+                self.assertIn(f"({f})", index, "README.md links it")
+                colours.append(re.search(r'<section[^>]*data-c="(\w+)"', text).group(1))
+        same = [(a, b) for a, b, x, y in zip(files, files[1:], colours, colours[1:]) if x == y]
+        self.assertEqual(same, [], "neighbours in the showroom share a colour")
+        r = run("build.py", "--check", *[os.path.join(GALLERY, f) for f in files])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with tempfile.TemporaryDirectory() as tmp:
+            page = os.path.join(tmp, "show.html")
+            r = run("build.py", EN_FACTS, "--lang", "en", "--gallery", GALLERY, "--out", page)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            html = read(page)
+            self.assertEqual(len(re.findall(r'<section class="s"', html)), len(files))
+            self.assertIsNone(re.search(r"<section[^>]*\bdata-id=", html), "a universal slide is left")
+
     def test_kit_classes_exist(self):
         skill = os.path.join(ROOT, "skills", "claude-wrapped")
         tpl, docs = read(os.path.join(skill, "assets", "template.html")), read(os.path.join(skill, "references", "slides.md"))
@@ -290,6 +318,16 @@ class Pipeline(unittest.TestCase):
         used = {c for v in re.findall(r'class="([^"]*)"', html) if "{{" not in v for c in v.split()}
         missing = sorted(c for c in used if not re.search(r"\." + re.escape(c) + r"(?![\w-])", tpl))
         self.assertEqual(missing, [], "classes used in slides.md or the gallery that the template doesn't have")
+
+    def test_kit_vars_do_not_shadow_the_theme(self):
+        # an inline --f on an element would replace the page font for everything inside it
+        tpl = read(os.path.join(ROOT, "skills", "claude-wrapped", "assets", "template.html"))
+        theme = set(re.findall(r"(--[\w-]+):", "".join(re.findall(r"(?::root|body\[data-c=\w+\])\{([^}]*)\}", tpl))))
+        self.assertTrue({"--f", "--a", "--bg"} <= theme, theme)
+        inline = set(re.findall(r"setProperty\('(--[\w-]+)'", tpl))
+        for style in re.findall(r"""style=["'`]([^"'`]*)""", tpl):
+            inline |= set(re.findall(r"(--[\w-]+):", style))
+        self.assertEqual(sorted(inline & theme), [], "the engine sets a theme variable inline")
 
     def test_check_needs_a_file(self):
         r = run("build.py", "--check")

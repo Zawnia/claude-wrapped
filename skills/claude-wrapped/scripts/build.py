@@ -54,14 +54,14 @@ def day(s):
 num = lambda x: type(x) in (int, float)
 listof = lambda x, ok: isinstance(x, list) and all(ok(e) for e in x)
 pairs = lambda x: listof(x, lambda p: isinstance(p, list) and len(p) == 2 and isinstance(p[0], str) and num(p[1]))
-two = lambda x: pairs(x) and len(x) == 2
+two = lambda x: pairs(x) and len(x) == 2 and min(p[1] for p in x) >= 0
 dated = lambda x: listof(x, lambda p: isinstance(p, list) and len(p) == 2 and isinstance(p[0], str) and day(p[1]))
 numbers = lambda x: listof(x, num)
 grid = lambda x: isinstance(x, list) and len(x) == 7 and all(listof(r, num) and len(r) == 24 for r in x)
 marks = lambda x: listof(x, lambda m: isinstance(m, list) and len(m) == 4 and m[0] in ("glow", "dark", "dot")
                          and day(m[1]) and day(m[2]) and isinstance(m[3], str))
 # what each component reads from data-items; any other element reads [[label, number], …]
-SHAPES = {"vs": (two, "exactly two [label, number] pairs"), "metro": (dated, '[[name, "YYYY-MM-DD"], …]'),
+SHAPES = {"vs": (two, "exactly two [label, number >= 0] pairs"), "metro": (dated, '[[name, "YYYY-MM-DD"], …]'),
           "yeargrid": (numbers, "[number, …]"), "heat": (grid, "7 rows of 24 numbers")}
 PAIRS = (pairs, "[[label, number], …]")
 MARKS = (marks, '[["glow" or "dark" or "dot", "YYYY-MM-DD", "YYYY-MM-DD", label], …]')

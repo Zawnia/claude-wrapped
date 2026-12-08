@@ -233,7 +233,30 @@ body[data-c=warm]{--a:#ffa06e;--c1:#ff7a45;--c2:#ffcc66;--c3:#ff5a4c}
 .note{font:500 13px/1.4 var(--f);color:var(--mut);max-width:42ch;margin:4cqw 0 0}
 .note a{color:var(--ink);text-underline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (prefers-reduced-motion:reduce){.ring,.x3,.pack,.caret,.ghost,.fs,.cloud span,.hint svg,.pill::after,.s.on .tiles,.pop{animation:none}.x,.s,.w>span,.rank li,.tiles i,.hist i,.lb,.vhs,.g4>div,.cloud span,.tilt,.draw *{transition-duration:.01s!important;transition-delay:0s!important}.in3{transition-duration:.2s}.bst{display:none}}
+/* receipt: a till slip that unrolls out of a slot, line by line, total last */
+.receipt{position:relative;width:min(76cqw,320px);margin:4cqw auto 0;padding-top:2.4cqw}
+.receipt::before{content:"";position:absolute;z-index:1;top:0;left:-4cqw;right:-4cqw;height:3.2cqw;border-radius:9px;background:#0b0b0d;box-shadow:0 0 0 1px #ffffff1f,0 6px 14px -4px #000,0 0 26px -6px color-mix(in srgb,var(--a) 70%,#0000)}
+.rp{background:#f6f1e6;color:#1a1a1a;padding:5cqw 5cqw 7cqw;text-align:left;font:600 clamp(13px,3.6cqw,16px)/1.5 ui-monospace,Consolas,monospace;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/3.2cqw 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/3.2cqw 100%;clip-path:inset(0 0 100% 0);transition:clip-path calc(.5s + var(--n) * .15s) cubic-bezier(.4,0,.6,1) .2s}
+:is(.in.receipt,.in .receipt) .rp{clip-path:inset(0 0 -1px 0)}
+.rp ol{list-style:none;margin:0;padding:0}
+.rp li{display:flex;justify-content:space-between;align-items:baseline;gap:3cqw;padding:.5cqw 0;opacity:0;translate:0 -6px;transition:opacity .3s,translate .3s}
+.rp li span{overflow-wrap:anywhere}
+.rp b{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+:is(.in.receipt,.in .receipt) li{opacity:1;translate:0 0;transition-delay:calc(.3s + var(--i) * .15s)}
+.rt{display:flex;justify-content:space-between;align-items:baseline;gap:3cqw;margin:2.4cqw 0 0;padding-top:2.4cqw;border-top:2px dashed #1a1a1a73;font-size:1.25em;font-weight:800;opacity:0;transition:opacity .4s}
+:is(.in.receipt,.in .receipt) .rt{opacity:1;transition-delay:calc(.5s + var(--n) * .15s)}
+/* versus: two halves, bars race to their share of the bigger value, a chip in the middle */
+.vs{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5cqw;width:100%;margin:6cqw 0 2cqw}
+.vh{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2cqw;height:62cqw}
+.vh b{font:900 expanded clamp(26px,8.6cqw,46px)/1 var(--f);color:var(--k);letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vb{display:block;width:64%;height:calc(36cqw * var(--v));min-height:3px;border-radius:3cqw 3cqw 0 0;background:linear-gradient(var(--k),color-mix(in srgb,var(--k) 25%,#0000));box-shadow:0 0 34px -8px var(--k);transform-origin:bottom;scale:1 0;transition:scale var(--t) cubic-bezier(.3,.7,.3,1)}
+:is(.in.vs,.in .vs) .vb{scale:1 1;transition-delay:calc(var(--d,0s) + .15s)}
+.vl{font:700 clamp(14px,4.2cqw,20px)/1.2 var(--f);overflow-wrap:anywhere;text-align:center}
+.vh:first-child{--k:var(--a)}
+.vh:last-child{--k:var(--c2)}
+.vc{position:absolute;left:50%;top:44%;translate:-50% -50%;width:13cqw;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#1a1a1a;font:italic 900 expanded clamp(15px,4.6cqw,22px)/1 var(--f);font-style:normal;box-shadow:0 0 0 1.4cqw var(--bg),0 0 30px -4px var(--a);scale:0;transition:scale .5s cubic-bezier(.3,1.6,.5,1)}
+:is(.in.vs,.in .vs) .vc{scale:1;transition-delay:calc(var(--d,0s) + .3s)}
+@media (prefers-reduced-motion:reduce){.ring,.x3,.pack,.caret,.ghost,.fs,.cloud span,.hint svg,.pill::after,.s.on .tiles,.pop{animation:none}.x,.s,.w>span,.rank li,.tiles i,.hist i,.lb,.vhs,.g4>div,.cloud span,.tilt,.draw *,.rp,.rp li,.rt,.vb,.vc{transition-duration:.01s!important;transition-delay:0s!important}.in3{transition-duration:.2s}.bst{display:none}}
 </style>
 </head>
 <body data-c="violet">
@@ -499,7 +522,8 @@ const SLOTS = [[50, 19], [50, 69], [50, 31], [50, 81], [30, 25], [70, 25], [30, 
   [70, 63], [30, 13], [70, 13], [16, 19], [84, 19], [16, 69], [84, 69], [16, 31], [84, 31], [16, 81]];
 // every .cloud[data-items] ([[word, weight], …], heaviest first) gets this layout, scaled to its own heaviest word
 // a broken data-items empties its own component, not the whole page
-const items = e => { try { return JSON.parse(e.dataset.items || '[]'); } catch (x) { console.error('data-items is not JSON', e, x); return []; } };
+const items = e => { try { const x = JSON.parse(e.dataset.items || '[]'); return Array.isArray(x) ? x : []; } catch (x) { console.error('data-items is not JSON', e, x); return []; } };
+const pair = r => Array.isArray(r) && typeof r[0] === 'string' && Number.isFinite(r[1]);
 $$('.cloud[data-items]').forEach(e => { const it = items(e), lmax = Math.log(Math.max(1, ...it.map(w => w[1])) + 1); e.innerHTML = it.slice(0, SLOTS.length).map(([n, v], k) => {
   const [x, y] = SLOTS[k], f = Math.log(v + 1) / lmax;
   return `<span class="${k < 5 ? 'hi' : ''}" style="left:${x}%;top:${y}%;--fs:clamp(13px,${(2.9 + f * 2.7).toFixed(2)}cqw,26px);--o:${(.35 + f * .6).toFixed(2)};--i:${k};--dur:${(5 + rnd() * 5).toFixed(1)}s;--dx:${(rnd() * 8 - 4).toFixed(1)}px;--dy:${(rnd() * 10 - 5).toFixed(1)}px;--rot:0deg">${esc(n)}</span>`;
@@ -522,6 +546,27 @@ $$('.burst').forEach(e => e.insertAdjacentHTML('beforeend', `<i class="bst" aria
   return `<svg viewBox="-50 -50 100 100" style="--k:${PAL[k % 5]};--r:${(rnd() * 90).toFixed(0)}deg;--tx:${(Math.cos(a) * d).toFixed(1)}cqw;--ty:${(Math.sin(a) * d).toFixed(1)}cqw"><use href="#spk"/></svg>`;
 }).join('')}</i>`));
 $$('.draw').forEach(e => $$('path,line,polyline,polygon,circle,ellipse,rect', e).forEach(p => p.setAttribute('pathLength', 1)));
+
+// components: each builder reads its element's data once and skips an element whose data is missing or wrong
+// receipt: [[label, amount], …] printed line by line, the total at the bottom; data-cur formats amounts as money
+$$('.receipt[data-items]').forEach(e => {
+  const it = items(e).filter(pair);
+  if (!it.length) return;
+  let money = fmt;
+  try { if (e.dataset.cur) { const f = new Intl.NumberFormat(W.locale, {style: 'currency', currency: e.dataset.cur}); money = n => f.format(n); } } catch (x) { /* not a currency code: plain numbers */ }
+  e.style.setProperty('--n', it.length);
+  e.insertAdjacentHTML('beforeend', `<div class="rp"><ol>${it.map(([n, v], k) => `<li style="--i:${k}"><span>${esc(n)}</span><b>${money(v)}</b></li>`).join('')}</ol>`
+    + `<p class="rt"><span>${esc(e.dataset.total || '')}</span><b>${money(it.reduce((a, r) => a + r[1], 0))}</b></p></div>`);
+});
+// versus: two [label, value] pairs face to face, bars scaled to the bigger one, the smaller bar stops first
+$$('.vs[data-items]').forEach(e => {
+  const it = items(e);
+  if (it.length !== 2 || !it.every(r => pair(r) && r[1] >= 0)) return;
+  const max = Math.max(it[0][1], it[1][1]) || 1;
+  const half = ([n, v]) => { const f = v / max, ms = Math.round(700 + 1300 * f);
+    return `<div class="vh" style="--v:${f.toFixed(3)};--t:${ms}ms"><b${Number.isInteger(v) ? ` data-count="${v}" data-ms="${ms}"` : ''}>${fmt(v)}</b><i class="vb"></i><span class="vl">${esc(n)}</span></div>`; };
+  e.insertAdjacentHTML('beforeend', `${half(it[0])}<i class="vc" aria-hidden="true">vs</i>${half(it[1])}`);
+});
 
 const hmax = Math.max(1, ...HOURS), hist = $('#hist'), hcap = $('#hcap');
 set('#hist', HOURS.map((v, h) => `<i class="${v === hmax ? 'pk' : ''}" style="--i:${h};--h:${(v / hmax * 100).toFixed(1)}%"></i>`).join(''));

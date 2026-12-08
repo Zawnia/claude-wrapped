@@ -1,0 +1,16 @@
+# Gallery
+
+Example custom slides, one file each, written against the English demo persona (Sam, in `examples/en/`). Each file holds one `<section>` and starts with a comment giving:
+- the fact shape;
+- the components and the composition it uses;
+- the `facts.json` fields its numbers come from;
+- its author.
+
+To use one, find your fact's shape below and copy the section into `custom.html`. Then replace every number and label with your user's own, recounted with a script, and rewrite the copy.
+
+Browse them all in the [showroom](https://zawnia.github.io/claude-wrapped/gallery/). The components are documented in [references/slides.md](../references/slides.md).
+
+| Shape | Example | Components | Composition |
+|---|---|---|---|
+| A breakdown with a total | [Your year at API prices, model by model](receipt-api-bill.html) | receipt | question then answer |
+| A comparison | [Sundays against Mondays](versus-sundays.html) | vs | versus |

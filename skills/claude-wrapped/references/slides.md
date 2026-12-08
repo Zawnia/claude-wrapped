@@ -93,6 +93,8 @@ Name your fact's shape, then take the component and the composition on its row.
 | A ranking | ranking | question then answer | |
 | A prompt or a command | typing terminal | question then answer | |
 | A name: project, file | generated cover | full-screen word or number | |
+| A breakdown with a total | receipt | question then answer | [receipt-api-bill](../gallery/receipt-api-bill.html) |
+| A comparison: A against B | versus | versus | [versus-sundays](../gallery/versus-sundays.html) |
 
 ## Components
 
@@ -146,6 +148,33 @@ Four numbers:
 ### Generated cover
 
 A cover for a name (project, file): `<div class="x cvbig" data-in="0" data-cover="styles.css"></div>`. The pattern and colours come from a hash of the name.
+
+### Receipt
+
+A breakdown with a total. It prints out of a slot, one line at a time, and adds up the total at the bottom.
+
+```html
+<div class="receipt" data-items='[["Opus 5.5", 1307.21], ["Sonnet 5.5", 812.78], ["Haiku 4.5", 30.4]]' data-cur="USD" data-total="Total"></div>
+```
+
+- `data-items`: `[[label, amount], …]`, in the order to print. Up to 8 lines fit at 375×812.
+- `data-cur`: a currency code (`USD`, `EUR`) to format amounts as money in the page's language. Leave it out for plain numbers.
+- `data-total`: the label of the total line, in the page's language.
+- The lines are real text, so screen readers read the receipt as it is.
+- With reduced motion, it shows printed.
+
+### Versus
+
+Two numbers face to face: the screen splits in two, the bars race up and the numbers count.
+
+```html
+<div class="x vs" data-in="0" data-items='[["Sundays", 623], ["Mondays", 311]]'></div>
+```
+
+- `data-items`: exactly two `[label, number]` pairs, numbers 0 or more; the left one first.
+- The bars are scaled to the bigger number. Keep labels short: one or two words.
+- The labels and numbers are real text.
+- With reduced motion, the bars and numbers show at their final values.
 
 ## Compositions
 
