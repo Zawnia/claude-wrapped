@@ -87,6 +87,7 @@ Want last year's? Ask for "my Claude Wrapped 2025". Making one for a friend? Cop
 
 - **Everything runs on your machine.** The scripts use the Python standard library only and make no network calls. Your data is never uploaded anywhere.
 - **The page is a plain HTML file.** It loads one web font from Google Fonts, and that's it.
+- **The page can't load or send anything in the background.** A Content-Security-Policy blocks every request except the web font.
 - **The page shows your first prompt word for word and your project names.** Before you share it, Claude asks whether anything should be hidden, such as a client name or a private path.
 - **Claude deletes its working files when it's done.** These are the intermediate `facts.json` and `prompts.jsonl`, which contain your prompts.
 

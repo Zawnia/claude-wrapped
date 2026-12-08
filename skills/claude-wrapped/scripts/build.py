@@ -2,18 +2,129 @@
 
 usage: python build.py facts.json --out wrapped.html [--lang fr|en] [--story story.json] [--custom custom.html]
        python build.py facts.json --list [--lang fr|en] [--story story.json]   # print every text slot and its value
+       python build.py --check custom.html [more.html …]   # lint custom slides (a build with --custom does it too)
 """
 import html, json, os, re, sys
 from collections import Counter
 from datetime import date
+from html.parser import HTMLParser
 
 sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1252
+sys.stderr.reconfigure(encoding="utf-8")
 args = sys.argv[1:]
-if not args or args[0].startswith("-"):
-    sys.exit(__doc__)
 opt = lambda k: args[args.index(k) + 1] if k in args else None
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "assets")
+TPL = open(os.path.join(ASSETS, "template.html"), encoding="utf-8").read()
+KNOWN = set(re.findall(r'data-id="([\w-]+)"', TPL))  # universal slides, the targets of data-after
+TAKEN = set(re.findall(r'(?<![\w-])id="([^"{]+)"', TPL))
+
+THEMES = {"lime", "violet", "coral", "cyan", "pink", "warm"}
+NO_TAGS = {"iframe", "object", "embed", "link", "meta", "base", "form"}
+# the page holds prompts: a custom slide may not reach the network (the CSP blocks it too).
+# A URL follows a scheme, a quote, = or ( (src, href, url(), fetch('//…')); the SVG namespace is a name, not a request.
+URL = re.compile(r"""(?:https?:|(?<=[="'(`]))//(?!www\.w3\.org/)[A-Za-z0-9.-]+\.[A-Za-z]{2,}""")
+API = re.compile(r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|\bimport\s*\(|\beval\s*\(|new\s+Function"
+                 r"|window\.open")  # searched in scripts and on* handlers only: slide text may name them
+SECTION = re.compile(r"<section\b.*?</section>", re.S | re.I)
+uncomment = lambda text: re.sub(r"<!--.*?-->", "", text, flags=re.S)
+
+
+def no_constant(c):
+    raise ValueError(c)  # NaN and Infinity: Python reads them, the page's JSON.parse doesn't
+
+
+def pairs(v):
+    """True when v is what the engine reads from data-items: JSON [[label, number], …]."""
+    try:
+        x = json.loads(v or "", parse_constant=no_constant)
+    except ValueError:
+        return False
+    return isinstance(x, list) and all(isinstance(p, list) and len(p) == 2 and isinstance(p[0], str)
+                                       and type(p[1]) in (int, float) for p in x)
+
+
+class Tags(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.attrs, self.ids, self.tags, self.code, self.items, self.script = None, [], set(), [], [], False
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        self.attrs = self.attrs if self.attrs is not None else a  # the first tag: the section itself
+        self.tags.add(tag)
+        self.script = tag == "script"
+        self.code += [v for k, v in attrs if k.startswith("on") and v]
+        if a.get("id"):
+            self.ids.append(a["id"])
+        if "data-items" in a and "{{" not in (a["data-items"] or "") and not pairs(a["data-items"]):
+            self.items.append(a["data-items"] or "")
+
+    def handle_endtag(self, tag):
+        self.script = self.script and tag != "script"
+
+    def handle_data(self, data):
+        if self.script:
+            self.code.append(data)
+
+
+def slides(text):
+    """(attributes, raw html, parsed tags) of each top-level section, HTML comments left out."""
+    out = []
+    for chunk in SECTION.findall(uncomment(text)):
+        p = Tags()
+        p.feed(chunk)
+        out.append((p.attrs or {}, chunk, p))
+    return out
+
+
+def check(text, known, taken):
+    """Lint custom slides: (errors, warnings), each message led by the slide's aria-label."""
+    errors, warnings, seen = [], [], set()
+    rest = SECTION.sub("", uncomment(text)).strip()
+    if rest:  # the build inserts the whole file, so this would reach the page unchecked
+        errors.append(f"outside any <section>: {rest[:60]!r}, everything must sit inside a slide")
+    for n, (a, chunk, p) in enumerate(slides(text), 1):
+        who = a.get("aria-label") or f"section {n}"
+        say = lambda m: errors.append(f"{who}: {m}")
+        if "s" not in (a.get("class") or "").split():
+            say('class "s" is missing')
+        if not a.get("aria-label"):
+            say("aria-label is missing")
+        if a.get("data-c") not in THEMES:
+            say(f"data-c must be one of {' '.join(sorted(THEMES))}")
+        if not re.fullmatch(r"\d+(,\d+)*", a.get("data-dur") or ""):
+            say('data-dur is missing or not a list of milliseconds, e.g. "2600,7500"')
+        if "data-after" not in a:
+            warnings.append(f"{who}: no data-after, so the slide comes after the summary")
+        elif a["data-after"] not in known:
+            say(f'data-after="{a["data-after"]}" is not a universal slide')
+        for i in p.ids:
+            say(f'id="{i}" is already used by the template') if i in taken else say(f'id="{i}" appears twice') if i in seen else None
+            seen.add(i)
+        for tg in sorted(p.tags & NO_TAGS):
+            say(f"<{tg}> is not allowed")
+        for v in p.items:
+            say(f"data-items={v[:40]!r} is not JSON [[label, number], …]; put the JSON in single quotes")
+        for m in URL.findall(chunk) + API.findall("\n".join(p.code)):
+            say(f"{m.strip()!r}: a slide may not use the network")
+    return errors, warnings
+
+
+if args[:1] == ["--check"]:
+    bad = False
+    for path in args[1:]:
+        errs, warns = check(open(path, encoding="utf-8").read(), KNOWN, TAKEN)
+        for m in warns:
+            print(f"{path}: warning: {m}", file=sys.stderr)
+        for m in errs:
+            print(f"{path}: {m}", file=sys.stderr)
+        if not errs:
+            print(f"{path}: ok")
+        bad |= bool(errs)
+    sys.exit(1 if bad else 0)
+if not args or args[0].startswith("-"):
+    sys.exit(__doc__)
 REPO = "https://github.com/Zawnia/claude-wrapped"
 F = json.load(open(args[0], encoding="utf-8"))
 story = json.load(open(opt("--story"), encoding="utf-8")) if opt("--story") else {}
@@ -289,12 +400,14 @@ for k, v in story.items():  # story.json overrides any slot (values are HTML)
 proj5 = [[p["name"], p["prompts"], p["days"]] for p in PR[:5]]
 kv = lambda k, v: t("sum_kv", k=k, v=v)
 W = {"year": Y, "locale": L["locale"], "t": L["js"], "hl": [hr(x) for x in range(24)],
-     "langs": langs[:21], "projects": proj5, "skills": sk.most_common(5), "hours": H, "cmds": cmds, "models": cards,
+     "langs": langs[:5], "projects": proj5, "skills": sk.most_common(5), "hours": H, "models": cards,
      "summary": [t("sum_title", Y=Y), t("sum_minutes", n=fmt(m)), t("sum_tokens_big" if total >= 1e6 else "sum_tokens", n=big(total)),
                  kv(T["t_sum_projects"], ", ".join(f"{k + 1}. {p[0]}" for k, p in enumerate(proj5))),
                  kv(T["t_sum_models"], ", ".join(f"{k + 1}. {c['f']} {c['v']}" for k, c in enumerate(cards))),
                  kv(T["kp_label"], plain(T["kp_value"])), kv(T["t_sum_status"], plain(T["status"])), REPO]}
 T["data"] = json.dumps(W, ensure_ascii=False).replace("</", "<\\/")
+items = lambda x: esc(json.dumps(x, ensure_ascii=False))  # a data-items attribute
+T["cmds_json"], T["langs_json"] = items(cmds), items(langs[:21])
 
 if "--list" in args:
     for k, v in T.items():
@@ -303,11 +416,31 @@ if "--list" in args:
     print("drop:", ", ".join(sorted(drop)) or "-")
     sys.exit()
 
-tpl = open(os.path.join(ASSETS, "template.html"), encoding="utf-8").read()
+tpl = TPL
 for sid in drop:
     tpl = re.sub(r'<section\b[^>]*\bdata-id="%s"[^>]*>.*?</section>\s*' % re.escape(sid), "", tpl, flags=re.S)
 if opt("--custom"):
-    tpl = tpl.replace("<!--CUSTOM-->", open(opt("--custom"), encoding="utf-8").read())
+    custom = open(opt("--custom"), encoding="utf-8").read()
+    errs, warns = check(custom, KNOWN, TAKEN)
+    if errs:
+        sys.exit("custom slides to fix:\n" + "\n".join("  " + m for m in errs))
+    # the final order, as the engine sets it: each custom slide right after its data-after, the others at the end
+    seq = [{"who": a["data-id"], "c": a.get("data-c")} for a, _, _ in slides(tpl)]
+    cus = [{"who": a["aria-label"], "c": a["data-c"], "after": a.get("data-after"), "own": True} for a, _, _ in slides(custom)]
+    seq += cus
+    for c in reversed([c for c in cus if c["after"]]):
+        ref = next((s for s in seq if s["who"] == c["after"] and not s.get("own")), None)
+        if ref is None:
+            warns.append(f'{c["who"]}: data-after="{c["after"]}" was dropped, so the slide comes after the summary')
+            continue
+        seq.remove(c)
+        seq.insert(seq.index(ref) + 1, c)
+    for a, b in zip(seq, seq[1:]):
+        if (a.get("own") or b.get("own")) and a["c"] == b["c"]:
+            warns.append(f'{(a if a.get("own") else b)["who"]}: same colour ({a["c"]}) as its neighbour {(b if a.get("own") else a)["who"]}')
+    for m in warns:
+        print("warning: " + m, file=sys.stderr)
+    tpl = tpl.replace("<!--CUSTOM-->", custom)
 missing = sorted(set(re.findall(r"\{\{(\w+)\}\}", tpl)) - set(T))
 if missing:
     sys.exit(f"unknown slots: {missing}")

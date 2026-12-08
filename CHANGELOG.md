@@ -10,6 +10,16 @@ All notable changes to this project are documented here. The format follows [Kee
   - Each message is priced with its own model's rates, including 1-hour cache writes, long-prompt tiers and fast mode.
   - The prices are a copy of [pydantic/genai-prices](https://github.com/pydantic/genai-prices) in `assets/prices.json`, refreshed with `tools/update_prices.py`.
   - The slide drops when the year comes to under a dollar, or when more than 20% of the tokens come from models with no known price.
+- **Custom slide check** ([#12](https://github.com/Zawnia/claude-wrapped/issues/12)).
+  - `build.py` checks `custom.html` before building and stops with the list of problems: a missing `aria-label`, an unknown `data-after` or colour, an id the template already uses, a forbidden tag, a network call, a `data-items` that isn't JSON, anything outside a `<section>`.
+  - It warns when a slide would land after the summary or shares its neighbour's colour.
+  - `build.py --check custom.html` runs the check alone.
+- **Content-Security-Policy:** the page can't load or send anything in the background, except the web font ([#12](https://github.com/Zawnia/claude-wrapped/issues/12)).
+- `facts.json` gains `by_day` (prompts per day of the year), `week_hours` (prompts per weekday and hour), `api_cost_by_model` and each project's `last` day, for the coming slide kit ([#12](https://github.com/Zawnia/claude-wrapped/issues/12)).
+
+### Changed
+
+- The command shelf, the word cloud, the model cards and the pack work in any slide, custom ones included. They read their data from a `data-items` attribute instead of fixed ids ([#12](https://github.com/Zawnia/claude-wrapped/issues/12)).
 
 ## [1.1.0] - 2026-12-04
 
